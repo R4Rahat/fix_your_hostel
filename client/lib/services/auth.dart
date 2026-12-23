@@ -8,7 +8,6 @@ class Auth {
     Map<String, dynamic> userData,
   ) async {
     final token = await TokenStorage.get();
-    print('Registering user with data: $userData');
     var url = Uri.parse('$baseUrl/register');
     try {
       final response = await http.post(
@@ -19,12 +18,9 @@ class Auth {
         },
         body: jsonEncode(userData),
       );
-      print('response code: ${response.statusCode}');
-      print('response body: ${response.body}');
       if (response.statusCode == 201) {
         return jsonDecode(response.body);
       } else {
-        print(response.body);
         throw Exception('Server error: ${response.body}');
       }
     } catch (e) {
@@ -38,7 +34,6 @@ class Auth {
   ) async {
     final token = await TokenStorage.get();
     var url = Uri.parse('$baseUrl/login');
-    print('Logging in with credentials: $credentials');
     try {
       final response = await http.post(
         url,
@@ -49,7 +44,6 @@ class Auth {
         body: jsonEncode(credentials),
       );
       print('response code: ${response.statusCode}');
-      print('response body: ${response.body}');
       if (response.statusCode == 200 || response.statusCode == 403) {
         return jsonDecode(response.body);
       } else {
