@@ -3,7 +3,7 @@ import 'package:client/theme/app_colors.dart';
 import 'package:client/util/user_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:client/util/token_storage.dart';
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -20,13 +20,17 @@ class _AccountScreenState extends State<AccountScreen> {
     loadUser();
   }
 
-  void _logout() {
-    UserStorage.clear();
+
+  Future<void> _logout() async {
+    await TokenStorage.clear();
+    await UserStorage.clear();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (ctx) => const Register()),
+      MaterialPageRoute(builder: (ctx) => Register()),
       (route) => false,
     );
   }
+
 
   Future<void> loadUser() async {
     final userData = await UserStorage.getUser();
