@@ -66,6 +66,8 @@ class _RegisterState extends State<Register> {
 
         if (response.isNotEmpty) {
           if (response['message'] == "Login successfull") {
+            await TokenStorage.save(response["token"]);
+            await UserStorage.saveUser(response["user"]);
             if (!mounted) return;
 
             if (response["user"]?["role"] == "admin") {
@@ -112,8 +114,6 @@ class _RegisterState extends State<Register> {
         if (!mounted) return;
 
         if (response.isNotEmpty) {
-          await TokenStorage.save(response["token"]);
-          await UserStorage.saveUser(response["user"]);
           if (!mounted) return;
           Navigator.of(
             context,
@@ -526,7 +526,7 @@ class _RegisterState extends State<Register> {
             _buildTextFormField(
               controller: nameController,
               label: 'Full Name',
-              hint: 'John Doe',
+              hint: 'Your Name',
               icon: Icons.person_outline_rounded,
               textInputAction: TextInputAction.next,
               validator: (value) {
