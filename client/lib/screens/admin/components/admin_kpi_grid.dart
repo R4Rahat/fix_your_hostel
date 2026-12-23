@@ -21,9 +21,7 @@ class AdminKpiGrid extends StatelessWidget {
 
   Future<void> _goToComplaints(BuildContext context, String status) async {
     final updated = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => AdminComplaint(initialStatus: status),
-      ),
+      MaterialPageRoute(builder: (_) => AdminComplaint(initialStatus: status)),
     );
     if (updated == true) onComplaintsUpdated?.call();
   }
@@ -47,13 +45,13 @@ class AdminKpiGrid extends StatelessWidget {
 
         final inProgressCard = Expanded(
           child: CardBox(
-            title: 'In Progress',
+            title: 'in-progress',
             count: inProgressCount,
             icon: Icons.autorenew,
             subtitle: 'Active resolution',
             accentColor: AppColors.primary,
             isLive: true,
-            onTap: () => _goToComplaints(context, 'in progress'),
+            onTap: () => _goToComplaints(context, 'in-progress'),
           ),
         );
 
@@ -97,19 +95,11 @@ class AdminKpiGrid extends StatelessWidget {
         return Column(
           children: [
             Row(
-              children: [
-                totalCard,
-                const SizedBox(width: 12),
-                inProgressCard,
-              ],
+              children: [totalCard, const SizedBox(width: 12), inProgressCard],
             ),
             const SizedBox(height: 12),
             Row(
-              children: [
-                resolvedCard,
-                const SizedBox(width: 12),
-                pendingCard,
-              ],
+              children: [resolvedCard, const SizedBox(width: 12), pendingCard],
             ),
           ],
         );

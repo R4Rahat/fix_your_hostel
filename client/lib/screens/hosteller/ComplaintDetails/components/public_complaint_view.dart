@@ -49,7 +49,6 @@ class PublicComplaintView extends StatelessWidget {
     switch (status.toLowerCase().trim()) {
       case 'resolved':
         return AppColors.secondary;
-      case 'in progress':
       case 'in-progress':
         return AppColors.primary;
       case 'pending':
@@ -81,7 +80,10 @@ class PublicComplaintView extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(9999),
@@ -104,15 +106,23 @@ class PublicComplaintView extends StatelessWidget {
                     color: AppColors.surfaceContainerHigh,
                     itemBuilder: (context) => const [
                       PopupMenuItem(value: 'pending', child: Text('Pending')),
-                      PopupMenuItem(value: 'in progress', child: Text('In Progress')),
+                      PopupMenuItem(
+                        value: 'in-progress',
+                        child: Text('in-progress'),
+                      ),
                       PopupMenuItem(value: 'resolved', child: Text('Resolved')),
                     ],
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(9999),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -135,14 +145,21 @@ class PublicComplaintView extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 2),
-                          Icon(Icons.arrow_drop_down, size: 16, color: statusColor),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            size: 16,
+                            color: statusColor,
+                          ),
                         ],
                       ),
                     ),
                   )
                 else
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(9999),
@@ -182,16 +199,27 @@ class PublicComplaintView extends StatelessWidget {
                     backgroundColor: AppColors.surfaceContainerLow,
                     padding: const EdgeInsets.all(7),
                   ),
-                  icon: const Icon(Icons.share_outlined, size: 16, color: AppColors.onSurfaceVariant),
+                  icon: const Icon(
+                    Icons.share_outlined,
+                    size: 16,
+                    color: AppColors.onSurfaceVariant,
+                  ),
                   onPressed: () {
-                    Clipboard.setData(ClipboardData(text: 'Check hostel grievance $ticketId: ${complaint['title']}'));
+                    Clipboard.setData(
+                      ClipboardData(
+                        text:
+                            'Check hostel grievance $ticketId: ${complaint['title']}',
+                      ),
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         backgroundColor: AppColors.surfaceContainerHigh,
                         behavior: SnackBarBehavior.floating,
                         content: Text(
                           'Grievance link copied to clipboard',
-                          style: GoogleFonts.plusJakartaSans(color: AppColors.onSurface),
+                          style: GoogleFonts.plusJakartaSans(
+                            color: AppColors.onSurface,
+                          ),
                         ),
                       ),
                     );
@@ -228,9 +256,14 @@ class PublicComplaintView extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2.5,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.secondaryContainer.withValues(alpha: 0.2),
+                      color: AppColors.secondaryContainer.withValues(
+                        alpha: 0.2,
+                      ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Text(
@@ -270,7 +303,11 @@ class PublicComplaintView extends StatelessWidget {
               // Time & Location subtitle
               Row(
                 children: [
-                  const Icon(Icons.apartment, size: 14, color: AppColors.tertiary),
+                  const Icon(
+                    Icons.apartment,
+                    size: 14,
+                    color: AppColors.tertiary,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'Block $hostelBlock${roomNumber.isNotEmpty ? ' • Room $roomNumber' : ''}',
@@ -286,7 +323,8 @@ class PublicComplaintView extends StatelessWidget {
 
               // Description Text
               Text(
-                complaint['description']?.toString() ?? 'No description provided.',
+                complaint['description']?.toString() ??
+                    'No description provided.',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   height: 1.5,
@@ -360,9 +398,17 @@ class PublicComplaintView extends StatelessWidget {
     final creator = complaint['createdBy'] as Map<String, dynamic>?;
     final reporterName = creator?['name']?.toString() ?? 'Student';
     final hostelBlock = creator?['hostelBlock']?.toString() ?? 'B';
-    final roomNumber = complaint['roomNo']?.toString() ?? creator?['roomNumber']?.toString() ?? creator?['roomNo']?.toString() ?? '';
-    final rollNo = creator?['rollNo']?.toString() ?? creator?['rollNumber']?.toString() ?? 'CS-2022';
-    final status = complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
+    final roomNumber =
+        complaint['roomNo']?.toString() ??
+        creator?['roomNumber']?.toString() ??
+        creator?['roomNo']?.toString() ??
+        '';
+    final rollNo =
+        creator?['rollNo']?.toString() ??
+        creator?['rollNumber']?.toString() ??
+        'CS-2022';
+    final status =
+        complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
     final statusColor = _getStatusColor(status);
     final priority = complaint['priority']?.toString() ?? 'high';
     final rawId = complaint['_id']?.toString() ?? '000000';
@@ -387,7 +433,12 @@ class PublicComplaintView extends StatelessWidget {
                   Expanded(
                     flex: 6,
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(left: 20, right: 10, top: 16, bottom: 40),
+                      padding: const EdgeInsets.only(
+                        left: 20,
+                        right: 10,
+                        top: 16,
+                        bottom: 40,
+                      ),
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: _buildMainContent(
                         ticketId: ticketId,
@@ -408,7 +459,12 @@ class PublicComplaintView extends StatelessWidget {
                   Expanded(
                     flex: 4,
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(left: 10, right: 20, top: 16, bottom: 40),
+                      padding: const EdgeInsets.only(
+                        left: 10,
+                        right: 20,
+                        top: 16,
+                        bottom: 40,
+                      ),
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: isAdmin
                           ? _buildAdminPanel(
@@ -431,7 +487,12 @@ class PublicComplaintView extends StatelessWidget {
 
         // Compact (mobile) layout: original single-column
         return SingleChildScrollView(
-          padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 40),
+          padding: const EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 12,
+            bottom: 40,
+          ),
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -476,4 +537,3 @@ class PublicComplaintView extends StatelessWidget {
     );
   }
 }
-

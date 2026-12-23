@@ -98,7 +98,7 @@ class _MyIssuesState extends State<MyIssues> {
                 items: [
                   _buildItem("all", "All", Icons.list),
                   _buildItem("pending", "Pending", Icons.hourglass_bottom),
-                  _buildItem("in progress", "In Progress", Icons.sync),
+                  _buildItem("in-progress", "in-progress", Icons.sync),
                   _buildItem("resolved", "Resolved", Icons.check_circle),
                 ],
 

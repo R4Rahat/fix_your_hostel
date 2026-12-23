@@ -60,9 +60,8 @@ class _AdminControlHubState extends State<AdminControlHub> {
 
   String _formatStatusLabel(String raw) {
     switch (raw.toLowerCase().trim()) {
-      case 'in progress':
       case 'in-progress':
-        return 'In Progress (Crew Dispatched)';
+        return 'in-progress (Crew Dispatched)';
       case 'resolved':
         return 'Fully Resolved';
       case 'pending':
@@ -118,7 +117,10 @@ class _AdminControlHubState extends State<AdminControlHub> {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2.5,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(6),
@@ -160,9 +162,9 @@ class _AdminControlHubState extends State<AdminControlHub> {
                 isExpanded: true,
                 value: status == 'resolved'
                     ? 'resolved'
-                    : (status == 'in progress' || status == 'in-progress')
-                        ? 'in progress'
-                        : 'pending',
+                    : (status == 'in-progress' || status == 'in-progress')
+                    ? 'in-progress'
+                    : 'pending',
                 dropdownColor: AppColors.surfaceContainerHigh,
                 icon: const Icon(
                   Icons.expand_more,
@@ -184,19 +186,27 @@ class _AdminControlHubState extends State<AdminControlHub> {
                     value: 'pending',
                     child: Row(
                       children: [
-                        const Icon(Icons.circle, size: 9, color: AppColors.tertiary),
+                        const Icon(
+                          Icons.circle,
+                          size: 9,
+                          color: AppColors.tertiary,
+                        ),
                         const SizedBox(width: 8),
                         Text(_formatStatusLabel('pending')),
                       ],
                     ),
                   ),
                   DropdownMenuItem(
-                    value: 'in progress',
+                    value: 'in-progress',
                     child: Row(
                       children: [
-                        const Icon(Icons.autorenew, size: 14, color: AppColors.primary),
+                        const Icon(
+                          Icons.autorenew,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(width: 8),
-                        Text(_formatStatusLabel('in progress')),
+                        Text(_formatStatusLabel('in-progress')),
                       ],
                     ),
                   ),
@@ -204,7 +214,11 @@ class _AdminControlHubState extends State<AdminControlHub> {
                     value: 'resolved',
                     child: Row(
                       children: [
-                        const Icon(Icons.task_alt, size: 14, color: AppColors.secondary),
+                        const Icon(
+                          Icons.task_alt,
+                          size: 14,
+                          color: AppColors.secondary,
+                        ),
                         const SizedBox(width: 8),
                         Text(_formatStatusLabel('resolved')),
                       ],
@@ -230,10 +244,19 @@ class _AdminControlHubState extends State<AdminControlHub> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              _buildTag('+ Staff assigned', 'Facilities crew assigned and dispatched'),
-              _buildTag('+ Parts ordered', 'Replacement parts ordered; work pending delivery'),
+              _buildTag(
+                '+ Staff assigned',
+                'Facilities crew assigned and dispatched',
+              ),
+              _buildTag(
+                '+ Parts ordered',
+                'Replacement parts ordered; work pending delivery',
+              ),
               _buildTag('+ Inspected', 'Hostel supervisor inspected site'),
-              _buildTag('+ Fixed & tested', 'Maintenance completed and tested on site'),
+              _buildTag(
+                '+ Fixed & tested',
+                'Maintenance completed and tested on site',
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -271,7 +294,8 @@ class _AdminControlHubState extends State<AdminControlHub> {
             ),
             decoration: InputDecoration(
               counterText: '',
-              hintText: 'State operational action taken or instructions for residents...',
+              hintText:
+                  'State operational action taken or instructions for residents...',
               hintStyle: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 color: AppColors.outline,
@@ -357,4 +381,3 @@ class _AdminControlHubState extends State<AdminControlHub> {
     );
   }
 }
-

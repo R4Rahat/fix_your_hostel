@@ -38,7 +38,7 @@ class _StatusBadgeMenuState extends State<StatusBadgeMenu> {
       onSelected: updateStatus,
       itemBuilder: (context) => const [
         PopupMenuItem(value: "pending", child: Text("Pending")),
-        PopupMenuItem(value: "in progress", child: Text("In Progress")),
+        PopupMenuItem(value: "in-progress", child: Text("in-progress")),
         PopupMenuItem(value: "resolved", child: Text("Resolved")),
       ],
 
@@ -55,7 +55,7 @@ class _StatusBadgeMenuState extends State<StatusBadgeMenu> {
               currentStatus,
               style: TextStyle(
                 fontSize: 16,
-                color: status == "in progress" || status == "in Progress"
+                color: status == "in-progress" || status == "in-progress"
                     ? Colors.blue[300]
                     : status == "pending"
                     ? Colors.red

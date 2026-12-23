@@ -23,7 +23,7 @@ class IssueCard extends StatelessWidget {
     switch (status.toLowerCase()) {
       case 'resolved':
         return AppColors.secondary;
-      case 'in progress':
+      case 'in-progress':
       case 'under review':
         return AppColors.primary;
       case 'pending':
@@ -36,8 +36,8 @@ class IssueCard extends StatelessWidget {
     switch (status.toLowerCase()) {
       case 'pending':
         return 'Pending';
-      case 'in progress':
-        return 'In Progress';
+      case 'in-progress':
+        return 'in-progress';
       case 'resolved':
         return 'Resolved';
       default:

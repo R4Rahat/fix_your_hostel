@@ -126,7 +126,7 @@ class _AdminHomeState extends State<AdminHome> {
                             // Metric KPI Grid (adapts: 4 in a row on wide, 2x2 on mobile)
                             AdminKpiGrid(
                               totalIssues: _complaints.length,
-                              inProgressCount: getCount('in progress'),
+                              inProgressCount: getCount('in-progress'),
                               resolvedCount: getCount('resolved'),
                               pendingCount: getCount('pending'),
                               onComplaintsUpdated: fetchComplaints,

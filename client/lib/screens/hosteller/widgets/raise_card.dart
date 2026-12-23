@@ -88,7 +88,7 @@ class RaisedCard extends StatelessWidget {
                             minRadius: 8,
                             backgroundColor: complaint?['status'] == 'pending'
                                 ? Colors.orange[400]
-                                : complaint?['status'] == 'in progress'
+                                : complaint?['status'] == 'in-progress'
                                 ? Colors.blue[300]
                                 : Colors.green[400],
                           ),

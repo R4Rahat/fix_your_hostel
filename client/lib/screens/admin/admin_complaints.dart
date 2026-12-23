@@ -11,7 +11,7 @@ class AdminComplaint extends StatefulWidget {
   const AdminComplaint({super.key, this.initialStatus = 'all'});
 
   /// Pre-selects a status chip when the page opens.
-  /// Accepts: 'all' | 'pending' | 'in progress' | 'resolved'
+  /// Accepts: 'all' | 'pending' | 'in-progress' | 'resolved'
   final String initialStatus;
 
   @override
@@ -77,7 +77,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
 
   int get _activeCount => _complaints.where((c) {
     final s = (c['status'] as String?)?.toLowerCase() ?? '';
-    return s == 'pending' || s == 'in progress';
+    return s == 'pending' || s == 'in-progress';
   }).length;
 
   // ── Shared filter controls (used by both mobile sheet & wide sidebar) ──
@@ -166,7 +166,10 @@ class _AdminComplaintState extends State<AdminComplaint> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppColors.primaryAccent.withValues(alpha: 0.18)
@@ -214,12 +217,12 @@ class _AdminComplaintState extends State<AdminComplaint> {
         sectionLabel('STATUS'),
         const SizedBox(height: 10),
         chipRow(
-          ['all', 'pending', 'in progress', 'resolved'],
+          ['all', 'pending', 'in-progress', 'resolved'],
           selectedStatus,
           (v) => v == 'all'
               ? 'All'
-              : v == 'in progress'
-              ? 'In Progress'
+              : v == 'in-progress'
+              ? 'in-progress'
               : v[0].toUpperCase() + v.substring(1),
           (v) => selectedStatus = v,
         ),
@@ -522,7 +525,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
     final chips = [
       ('all', 'All'),
       ('pending', 'Pending'),
-      ('in progress', 'In Progress'),
+      ('in-progress', 'in-progress'),
       ('resolved', 'Resolved'),
     ];
 
@@ -530,7 +533,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
       switch (status) {
         case 'pending':
           return AppColors.tertiary;
-        case 'in progress':
+        case 'in-progress':
           return AppColors.primary;
         case 'resolved':
           return AppColors.secondary;
