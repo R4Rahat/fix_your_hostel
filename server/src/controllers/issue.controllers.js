@@ -71,7 +71,7 @@ export const getIssues = async (req, res) => {
     }else{
        query.$or = [{ type: "public" }, { createdBy: req.user.id }];
     }
-    const issues = await Issue.find(query).populate("createdBy", "name email hostelBlock roomNumber")
+    const issues = await Issue.find(query).populate("createdBy", "name rollNo email hostelBlock roomNumber")
 
 
     res.status(200).json(issues)
@@ -233,7 +233,7 @@ export const getYourIssue = async (req, res) => {
 
     const issues = await Issue.find({
       createdBy:userId
-    }).populate("createdBy", "name email hostelBlock roomNumber")
+    }).populate("createdBy", "name email rollNo hostelBlock roomNumber")
     if(!issues){
       return res.status(404).json({
         success:false,

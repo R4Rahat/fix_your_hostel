@@ -38,14 +38,15 @@ class StudentApprovalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = student['name']?.toString() ?? 'Unnamed Student';
     final email = student['email']?.toString() ?? 'No email';
-    final rollNo = student['rollno']?.toString() ?? 'N/A';
+    final rollNo = student['rollNo']?.toString() ?? 'N/A';
     final block = student['hostelBlock']?.toString() ?? 'N/A';
     final room = student['roomNumber']?.toString() ?? 'N/A';
     final category = student['role']?.toString().toUpperCase() == 'STUDENT'
         ? 'Room Access'
         : (student['role']?.toString() ?? 'Hostel Intake');
     final submittedTime = _formatDate(student['createdAt']);
-    final hasDocument = student['idCard'] != null || student['document'] != null;
+    final hasDocument =
+        student['idCard'] != null || student['document'] != null;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -84,10 +85,7 @@ class StudentApprovalCard extends StatelessWidget {
                       gradient: const LinearGradient(
                         begin: Alignment.bottomLeft,
                         end: Alignment.topRight,
-                        colors: [
-                          AppColors.primaryContainer,
-                          AppColors.primary,
-                        ],
+                        colors: [AppColors.primaryContainer, AppColors.primary],
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -424,11 +422,7 @@ class StudentApprovalCard extends StatelessWidget {
             color: AppColors.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            icon,
-            size: 16,
-            color: AppColors.onSurfaceVariant,
-          ),
+          child: Icon(icon, size: 16, color: AppColors.onSurfaceVariant),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -462,4 +456,3 @@ class StudentApprovalCard extends StatelessWidget {
     );
   }
 }
-

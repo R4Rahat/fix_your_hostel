@@ -107,6 +107,7 @@ class _RegisterState extends State<Register> {
           'password': passController.text.trim(),
           'hostelBlock': hostelBlockController.text.trim(),
           'roomNumber': roomNoController.text.trim(),
+          'rollNo': rollNoController.text.trim(),
         };
 
         final response = await Auth.register(userCredentials);

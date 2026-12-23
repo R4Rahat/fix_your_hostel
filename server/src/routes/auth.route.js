@@ -19,7 +19,7 @@ const generateToken = (user) => {
 // register users(hostellers)
 router.post("/register", async (req, res)=>{
     try {
-        const {name, email, password, hostelBlock, roomNumber} = req.body;
+        const {name, email, password,rollNo,hostelBlock, roomNumber} = req.body;
 
         // basic validation
         if(!name || !email || !password){
@@ -44,6 +44,7 @@ router.post("/register", async (req, res)=>{
             name,
             email,
             password:hashedPassword,
+            rollNo,
             hostelBlock,
             roomNumber,
             role:"hosteller"
@@ -112,6 +113,7 @@ router.post("/login", async (req, res)=>{
           id: user._id,
           name: user.name,
           email: user.email,
+          rollNo:user.rollNo,
           hostelBlock:user.hostelBlock,
           roomNumber:user.roomNumber,
           role: user.role,

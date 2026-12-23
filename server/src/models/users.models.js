@@ -38,6 +38,11 @@ const userSchema = new mongoose.Schema({
     type:Boolean,
     default:false
   },
+rollNo: { 
+  type: String,
+  trim: true, 
+  default: null 
+},
   createdAt:{
     type:Date,
     default: new Date()
