@@ -49,11 +49,9 @@ router.post("/register", async (req, res)=>{
             role:"hosteller"
         })
 
-        const token = generateToken(user);
 
         res.status(201).json({
             message:"User registered successfully",
-            token,
             user:{
                 id:user._id,
                 name:user.name,
@@ -117,6 +115,7 @@ router.post("/login", async (req, res)=>{
           hostelBlock:user.hostelBlock,
           roomNumber:user.roomNumber,
           role: user.role,
+          isApproved:user.isApproved,
         },
       });
     } catch (error) {

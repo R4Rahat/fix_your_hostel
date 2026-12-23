@@ -43,7 +43,8 @@ export const approveUser = async (req, res) => {
 
 export const getAllUsers = async (req, res) => {
   try {
-    const users = await User.find({}).sort({createdAt:-1});
+   // server/src/controllers/user.controllers.js
+const users = await User.find({}).select("-password").sort({createdAt:-1});
 
     if(!users.length){
       return res.status(404).json({
