@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminInsights extends StatefulWidget {
   const AdminInsights({super.key});

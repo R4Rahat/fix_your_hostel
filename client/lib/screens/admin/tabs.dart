@@ -2,7 +2,7 @@ import 'package:client/screens/admin/admin_account.dart';
 import 'package:client/screens/admin/admin_complaints.dart';
 import 'package:client/screens/admin/admin_home.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Tabs extends StatefulWidget {
   const Tabs({super.key});

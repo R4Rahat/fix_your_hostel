@@ -1,6 +1,6 @@
 import 'package:client/screens/admin/widget/issue_card.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PriorityGrievancesSection extends StatefulWidget {
@@ -22,6 +22,19 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
 
   @override
   Widget build(BuildContext context) {
+    final displayComplaints = List.from(widget.complaints);
+    if (_activeTab == 'Latest') {
+      displayComplaints.sort((a, b) {
+        final timeA = a['createdAt'] != null
+            ? DateTime.tryParse(a['createdAt'].toString()) ?? DateTime(1970)
+            : DateTime(1970);
+        final timeB = b['createdAt'] != null
+            ? DateTime.tryParse(b['createdAt'].toString()) ?? DateTime(1970)
+            : DateTime(1970);
+        return timeB.compareTo(timeA);
+      });
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,7 +194,7 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
         else
           ListView.builder(
             itemBuilder: (context, index) {
-              final complaint = widget.complaints[index];
+              final complaint = displayComplaints[index];
               return IssueCard(
                 complaint: complaint is Map<String, dynamic>
                     ? complaint
@@ -195,7 +208,7 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
                 },
               );
             },
-            itemCount: widget.complaints.length,
+            itemCount: displayComplaints.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
           ),

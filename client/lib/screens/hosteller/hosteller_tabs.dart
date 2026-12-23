@@ -1,7 +1,7 @@
 import 'package:client/screens/hosteller/account.dart';
 import 'package:client/screens/hosteller/home.dart';
 import 'package:client/screens/hosteller/my_issues.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HostellerTabs extends StatefulWidget {
   const HostellerTabs({super.key});

@@ -6,7 +6,7 @@ import 'package:client/services/api.dart';
 import 'package:client/services/votes.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/util/user_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ComplaintDetails extends StatefulWidget {
@@ -410,90 +410,96 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
           ],
         ),
 
-        // Sticky Bottom Administrative Dock for Private Tickets
+        // Sticky Bottom Administrative Dock for Private Tickets — hidden on wide screens
         bottomNavigationBar: (isPrivate && isAdmin)
-            ? Container(
-                decoration: BoxDecoration(
-                  color: AppColors.surface.withValues(alpha: 0.95),
-                  border: Border(
-                    top: BorderSide(
-                      color: AppColors.outlineVariant.withValues(alpha: 0.3),
-                      width: 0.5,
+            ? Builder(
+                builder: (context) {
+                  // On wide layout the action buttons are in the sidebar — no dock needed
+                  if (MediaQuery.sizeOf(context).width >= 680) return const SizedBox.shrink();
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.95),
+                      border: Border(
+                        top: BorderSide(
+                          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                          width: 0.5,
+                        ),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
                     ),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
-                      blurRadius: 20,
-                      offset: const Offset(0, -4),
-                    ),
-                  ],
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: SafeArea(
-                  top: false,
-                  child: Row(
-                    children: [
-                      // Reopen Ticket Button
-                      Expanded(
-                        child: SizedBox(
-                          height: 48,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _changeStatus('pending'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.surfaceContainerHigh,
-                              foregroundColor: AppColors.error,
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                side: BorderSide(
-                                  color: AppColors.error.withValues(alpha: 0.3),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: SafeArea(
+                      top: false,
+                      child: Row(
+                        children: [
+                          // Reopen Ticket Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 48,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _changeStatus('pending'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.surfaceContainerHigh,
+                                  foregroundColor: AppColors.error,
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(
+                                      color: AppColors.error.withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.replay, size: 18, color: AppColors.error),
+                                label: Text(
+                                  'Reopen Ticket',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.error,
+                                  ),
                                 ),
                               ),
                             ),
-                            icon: const Icon(Icons.replay, size: 18, color: AppColors.error),
-                            label: Text(
-                              'Reopen Ticket',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.error,
-                              ),
-                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
+                          const SizedBox(width: 12),
 
-                      // Mark Resolved Button
-                      Expanded(
-                        child: SizedBox(
-                          height: 48,
-                          child: ElevatedButton.icon(
-                            onPressed: () => _changeStatus('resolved'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryAccent,
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            icon: const Icon(Icons.task_alt, size: 18, color: Colors.white),
-                            label: Text(
-                              'Mark Resolved',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                          // Mark Resolved Button
+                          Expanded(
+                            child: SizedBox(
+                              height: 48,
+                              child: ElevatedButton.icon(
+                                onPressed: () => _changeStatus('resolved'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryAccent,
+                                  foregroundColor: Colors.white,
+                                  elevation: 2,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.task_alt, size: 18, color: Colors.white),
+                                label: Text(
+                                  'Mark Resolved',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               )
             : null,
       ),

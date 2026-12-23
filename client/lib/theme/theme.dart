@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart'; // Use this ONLY to define your seed colors and any truly static colors.
+import 'package:material_ui/material_ui.dart'; // Use this ONLY to define your seed colors and any truly static colors.
 
 // Never reference this in widgets.
 class AppSeeds {

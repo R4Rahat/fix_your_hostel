@@ -5,7 +5,7 @@ import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart
 import 'package:client/services/api.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/util/user_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AdminHome extends StatefulWidget {
   const AdminHome({super.key});
@@ -95,62 +95,133 @@ class _AdminHomeState extends State<AdminHome> {
             ? const Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
-            : SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Operational Status Eyebrow, Welcome Hero & Block Filter
-                    AdminHeroHeader(
-                      adminName: admin?['name']?.toString() ?? 'Chief Warden',
-                      selectedBlock: _selectedBlock,
-                      onCycleBlock: _cycleBlockFilter,
-                    ),
-                    const SizedBox(height: 14),
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  final isWide = constraints.maxWidth >= 900;
+                  final horizontalPadding = constraints.maxWidth >= 1200 ? 24.0 : 16.0;
 
-                    // 2x2 Metric KPI Grid
-                    AdminKpiGrid(
-                      totalIssues: _complaints.length,
-                      inProgressCount: getCount('in progress'),
-                      resolvedCount: getCount('resolved'),
-                      pendingCount: getCount('pending'),
-                      onComplaintsUpdated: fetchComplaints,
-                    ),
-                    const SizedBox(height: 22),
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1200),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: horizontalPadding,
+                          vertical: 14,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Operational Status Eyebrow, Welcome Hero & Block Filter
+                            AdminHeroHeader(
+                              adminName: admin?['name']?.toString() ?? 'Chief Warden',
+                              selectedBlock: _selectedBlock,
+                              onCycleBlock: _cycleBlockFilter,
+                            ),
+                            const SizedBox(height: 14),
 
-                    // Priority Grievances Feed Section
-                    PriorityGrievancesSection(
-                      complaints: topComplaints,
-                      onComplaintTap: toComplaintDetails,
-                    ),
-                    const SizedBox(height: 16),
+                            // Metric KPI Grid (adapts: 4 in a row on wide, 2x2 on mobile)
+                            AdminKpiGrid(
+                              totalIssues: _complaints.length,
+                              inProgressCount: getCount('in progress'),
+                              resolvedCount: getCount('resolved'),
+                              pendingCount: getCount('pending'),
+                              onComplaintsUpdated: fetchComplaints,
+                            ),
+                            const SizedBox(height: 22),
 
-                    // Quick Administrative Actions & Broadcast Button
-                    AdminQuickActions(
-                      totalComplaints: _complaints.length,
-                      onViewAllComplaints: () async {
-                        final response = await Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (ctx) => AdminComplaint(),
-                          ),
-                        );
-                        if (response == true) {
-                          fetchComplaints();
-                        }
-                      },
-                      onApproveRequests: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (ctx) => Approval()),
-                        );
-                      },
-                    ),
+                            if (isWide)
+                              // Dual-column desktop/tablet layout
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Left Column: Priority Grievances Feed
+                                  Expanded(
+                                    flex: 7,
+                                    child: PriorityGrievancesSection(
+                                      complaints: topComplaints,
+                                      onComplaintTap: toComplaintDetails,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 24),
 
-                    // Emergency Duty Notice Card
-                    // const EmergencyDutyCard(),
-                    const SizedBox(height: 16),
-                  ],
-                ),
+                                  // Right Column: Quick Administrative Actions & Duty Card
+                                  Expanded(
+                                    flex: 5,
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        AdminQuickActions(
+                                          totalComplaints: _complaints.length,
+                                          onViewAllComplaints: () async {
+                                            final response = await Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (ctx) => const AdminComplaint(),
+                                              ),
+                                            );
+                                            if (response == true) {
+                                              fetchComplaints();
+                                            }
+                                          },
+                                          onApproveRequests: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (ctx) => const Approval(),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        const SizedBox(height: 14),
+                                        const EmergencyDutyCard(),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              // Mobile/Compact single column layout
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Priority Grievances Feed Section
+                                  PriorityGrievancesSection(
+                                    complaints: topComplaints,
+                                    onComplaintTap: toComplaintDetails,
+                                  ),
+                                  const SizedBox(height: 16),
+
+                                  // Quick Administrative Actions & Broadcast Button
+                                  AdminQuickActions(
+                                    totalComplaints: _complaints.length,
+                                    onViewAllComplaints: () async {
+                                      final response = await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (ctx) => const AdminComplaint(),
+                                        ),
+                                      );
+                                      if (response == true) {
+                                        fetchComplaints();
+                                      }
+                                    },
+                                    onApproveRequests: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (ctx) => const Approval(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  const SizedBox(height: 14),
+                                  const EmergencyDutyCard(),
+                                ],
+                              ),
+                            const SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
       ),
     );

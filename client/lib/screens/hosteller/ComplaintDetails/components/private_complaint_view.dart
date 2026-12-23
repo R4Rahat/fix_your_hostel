@@ -1,7 +1,7 @@
 import 'package:client/screens/hosteller/ComplaintDetails/components/evidence_viewer.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/reporter_profile_card.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PrivateComplaintView extends StatelessWidget {
@@ -49,32 +49,25 @@ class PrivateComplaintView extends StatelessWidget {
     return Icons.domain;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final creator = complaint['createdBy'] as Map<String, dynamic>?;
-    final reporterName = creator?['name']?.toString() ?? 'Student';
-    final hostelBlock = creator?['hostelBlock']?.toString() ?? 'B';
-    final roomNumber = complaint['roomNo']?.toString() ?? creator?['roomNumber']?.toString() ?? creator?['roomNo']?.toString() ?? '108';
-    final rollNo = creator?['rollNo']?.toString() ?? creator?['rollNumber']?.toString() ?? 'CS-2022-89';
-    final status = complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
-    final statusColor = _getStatusColor(status);
-    final priority = complaint['priority']?.toString() ?? 'high';
-    final category = complaint['category']?.toString() ?? 'Furniture & Carpentry';
-    final rawId = complaint['_id']?.toString() ?? '000000';
-    final ticketId = _formatTicketId(rawId);
-    final images = (complaint['images'] as List?) ?? [];
-    final adminRemarks = complaint['adminRemarks']?.toString();
-    final hasRemarks = adminRemarks != null && adminRemarks.trim().isNotEmpty;
-    final isAdmin = user?['role'] == 'admin';
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 96),
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Ticket Overview Context Card
-          Container(
+  Widget _buildTicketCard({
+    required String ticketId,
+    required String status,
+    required Color statusColor,
+    required String priority,
+    required String category,
+    required String hostelBlock,
+    required String roomNumber,
+    required bool isAdmin,
+    required bool hasRemarks,
+    required String? adminRemarks,
+    required String reporterName,
+    required List<dynamic> images,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. Ticket Overview Context Card
+        Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainer,
@@ -616,6 +609,235 @@ class PrivateComplaintView extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final creator = complaint['createdBy'] as Map<String, dynamic>?;
+    final reporterName = creator?['name']?.toString() ?? 'Student';
+    final hostelBlock = creator?['hostelBlock']?.toString() ?? 'B';
+    final roomNumber = complaint['roomNo']?.toString() ?? creator?['roomNumber']?.toString() ?? creator?['roomNo']?.toString() ?? '108';
+    final rollNo = creator?['rollNo']?.toString() ?? creator?['rollNumber']?.toString() ?? 'CS-2022-89';
+    final status = complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
+    final statusColor = _getStatusColor(status);
+    final priority = complaint['priority']?.toString() ?? 'high';
+    final category = complaint['category']?.toString() ?? 'Furniture & Carpentry';
+    final rawId = complaint['_id']?.toString() ?? '000000';
+    final ticketId = _formatTicketId(rawId);
+    final images = (complaint['images'] as List?) ?? [];
+    final adminRemarks = complaint['adminRemarks']?.toString();
+    final hasRemarks = adminRemarks != null && adminRemarks.trim().isNotEmpty;
+    final isAdmin = user?['role'] == 'admin';
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 680;
+
+        final mainContent = _buildTicketCard(
+          ticketId: ticketId,
+          status: status,
+          statusColor: statusColor,
+          priority: priority,
+          category: category,
+          hostelBlock: hostelBlock,
+          roomNumber: roomNumber,
+          isAdmin: isWide ? false : isAdmin,
+          hasRemarks: hasRemarks,
+          adminRemarks: adminRemarks,
+          reporterName: reporterName,
+          images: images,
+        );
+
+        // Admin remarks panel for wide layout sidebar
+        final adminPanel = isAdmin
+            ? Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.35),
+                    width: 0.8,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.rate_review_outlined, size: 18, color: AppColors.tertiary),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Warden / Admin Remarks',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: remarksController,
+                      maxLength: 200,
+                      maxLines: 3,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: AppColors.onSurface,
+                      ),
+                      decoration: InputDecoration(
+                        counterText: '',
+                        hintText: 'Add internal maintenance follow-up notes...',
+                        hintStyle: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: AppColors.outline,
+                        ),
+                        fillColor: AppColors.surfaceContainerLowest,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.all(12),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: onPostRemark,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryAccent,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        icon: const Icon(Icons.save_outlined, size: 15, color: Colors.white),
+                        label: Text(
+                          'Post Remarks',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    // Status Action Buttons
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: ElevatedButton.icon(
+                              onPressed: () => onStatusChanged('pending'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.surfaceContainerHigh,
+                                foregroundColor: AppColors.error,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                  side: BorderSide(
+                                    color: AppColors.error.withValues(alpha: 0.3),
+                                  ),
+                                ),
+                              ),
+                              icon: const Icon(Icons.replay, size: 16, color: AppColors.error),
+                              label: Text(
+                                'Reopen',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.error,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: ElevatedButton.icon(
+                              onPressed: () => onStatusChanged('resolved'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryAccent,
+                                foregroundColor: Colors.white,
+                                elevation: 1,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              icon: const Icon(Icons.task_alt, size: 16, color: Colors.white),
+                              label: Text(
+                                'Resolved',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            : const SizedBox.shrink();
+
+        if (isWide) {
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1200),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left: ticket overview, evidence, reporter profile, resolution history
+                  Expanded(
+                    flex: 6,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(left: 20, right: 10, top: 16, bottom: 40),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: mainContent,
+                    ),
+                  ),
+                  // Right: admin remarks panel (admin only)
+                  if (isAdmin)
+                    Expanded(
+                      flex: 4,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(left: 10, right: 20, top: 16, bottom: 40),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: adminPanel,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        // Compact (mobile) layout
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 96),
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: mainContent,
+        );
+      },
     );
   }
 }

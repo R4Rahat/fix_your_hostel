@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmptyList extends StatelessWidget {
   const EmptyList({super.key, required this.message});

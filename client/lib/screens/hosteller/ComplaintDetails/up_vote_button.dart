@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UpVoteButton extends StatelessWidget {
   const UpVoteButton({super.key, required this.isUpvoted, required this.onTap});

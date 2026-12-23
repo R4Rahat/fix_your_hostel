@@ -1,6 +1,6 @@
 import 'package:client/screens/register.dart';
 import 'package:client/util/user_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});

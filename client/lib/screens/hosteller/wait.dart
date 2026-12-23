@@ -1,5 +1,5 @@
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:client/util/user_storage.dart';
 
 class Wait extends StatefulWidget {

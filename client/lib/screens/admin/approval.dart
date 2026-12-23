@@ -3,7 +3,7 @@ import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
 import 'package:client/services/user.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Approval extends StatefulWidget {
   const Approval({super.key});
@@ -120,7 +120,7 @@ class _ApprovalState extends State<Approval> {
   Map<String, int> get _filterCounts {
     final counts = <String, int>{'All': users.length};
     for (final u in users) {
-      final block = u['hostelBlock']?.toString()?.trim();
+      final block = u['hostelBlock']?.toString().trim();
       if (block != null && block.isNotEmpty) {
         counts[block] = (counts[block] ?? 0) + 1;
       }
@@ -137,7 +137,8 @@ class _ApprovalState extends State<Approval> {
       final block = student['hostelBlock']?.toString().toLowerCase() ?? '';
       final room = student['roomNumber']?.toString().toLowerCase() ?? '';
 
-      final matchesSearch = query.isEmpty ||
+      final matchesSearch =
+          query.isEmpty ||
           name.contains(query) ||
           email.contains(query) ||
           roll.contains(query) ||
@@ -147,7 +148,7 @@ class _ApprovalState extends State<Approval> {
       if (!matchesSearch) return false;
 
       if (_selectedFilter == 'All') return true;
-      final studentBlock = student['hostelBlock']?.toString()?.trim() ?? '';
+      final studentBlock = student['hostelBlock']?.toString().trim() ?? '';
       return studentBlock == _selectedFilter;
     }).toList();
   }
@@ -210,8 +211,7 @@ class _ApprovalState extends State<Approval> {
                     // Student Cards Stack or Empty State
                     if (_filteredUsers.isEmpty)
                       ApprovalEmptyState(
-                        isFiltered:
-                            users.isNotEmpty && _filteredUsers.isEmpty,
+                        isFiltered: users.isNotEmpty && _filteredUsers.isEmpty,
                         onRefresh: () {
                           setState(() {
                             isUserLoading = true;
@@ -227,9 +227,7 @@ class _ApprovalState extends State<Approval> {
                         itemBuilder: (context, index) {
                           final student = _filteredUsers[index];
                           return StudentApprovalCard(
-                            key: ValueKey(
-                              student['_id'] ?? index.toString(),
-                            ),
+                            key: ValueKey(student['_id'] ?? index.toString()),
                             student: student,
                             onApprove: () {
                               approveUser(student['_id']);

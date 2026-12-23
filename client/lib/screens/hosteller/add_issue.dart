@@ -3,7 +3,7 @@ import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/image_input.dart';
 import 'package:client/services/api.dart';
 import 'package:client/util/user_storage.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 
 class AddIssue extends StatefulWidget {

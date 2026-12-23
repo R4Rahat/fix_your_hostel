@@ -2,7 +2,7 @@ import 'package:client/screens/admin/widget/issue_card.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
 
 import 'package:client/theme/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:client/services/api.dart';
 import 'package:google_fonts/google_fonts.dart';
 
