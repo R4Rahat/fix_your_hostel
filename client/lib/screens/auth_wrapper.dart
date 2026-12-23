@@ -1,5 +1,5 @@
 import 'package:client/screens/admin/tabs.dart';
-import 'package:client/screens/hosteller/home.dart';
+import 'package:client/screens/hosteller/hosteller_tabs.dart';
 import 'package:client/screens/register.dart';
 import 'package:client/util/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,19 +12,23 @@ class AuthWrapper extends StatefulWidget {
 }
 
 class _AuthWrapperState extends State<AuthWrapper> {
-  Map<String, dynamic>? user;
-  Future<void> fetchUser() async {
-    user = await UserStorage.getUser();
-  }
+  late final Future<Map<String, dynamic>?> _user = UserStorage.getUser();
 
   @override
   Widget build(BuildContext context) {
-    if (user == null) {
-      return Register();
-    } else if (user?['role'] == 'admin') {
-      return Tabs();
-    } else {
-      return Home();
-    }
+    return FutureBuilder(
+      future: _user,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final user = snapshot.data;
+        if (user?['role'] == 'admin') return Tabs();
+        if (user?['isApproved'] == true) return HostellerTabs();
+        return Register();
+      },
+    );
   }
 }
