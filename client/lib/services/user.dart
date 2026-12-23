@@ -16,16 +16,15 @@ class UserApi {
           'Authorization': 'Bearer $token',
         },
       );
-      print('response code: ${response.statusCode}');
-      print('response body: ${response.body}');
+      debugPrint('response code: ${response.statusCode}');
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        print(response.body);
+        debugPrint(response.body);
         throw Exception('Server error: ${response.body}');
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       return {};
     }
   }
@@ -46,11 +45,11 @@ class UserApi {
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        print(response.body);
+        debugPrint(response.body);
         throw Exception('Server error: ${response.body}');
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       return {};
     }
   }
@@ -71,11 +70,11 @@ class UserApi {
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
-        print(response.body);
+        debugPrint(response.body);
         throw Exception('Server error: ${response.body}');
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
       return {};
     }
   }

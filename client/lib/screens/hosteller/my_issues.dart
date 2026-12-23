@@ -128,7 +128,7 @@ class _MyIssuesState extends State<MyIssues> {
                   child: Column(
                     children: [
                       for (final complaint in _complaints)
-                        if (complaint['createdBy']['name'] == user?['name'])
+                        if (complaint['createdBy']?['_id'] == user?['id'])
                           RaisedCard(
                             complaint: complaint,
                             onTap: () async {

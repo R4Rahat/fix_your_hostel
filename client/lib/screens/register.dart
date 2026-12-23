@@ -66,8 +66,6 @@ class _RegisterState extends State<Register> {
 
         if (response.isNotEmpty) {
           if (response['message'] == "Login successfull") {
-            await TokenStorage.save(response["token"]);
-            await UserStorage.saveUser(response["user"]);
             if (!mounted) return;
 
             if (response["user"]?["role"] == "admin") {
