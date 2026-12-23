@@ -1,5 +1,7 @@
 import 'package:client/screens/register.dart';
+import 'package:client/theme/app_colors.dart';
 import 'package:client/util/user_storage.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdminAccount extends StatefulWidget {
@@ -11,6 +13,8 @@ class AdminAccount extends StatefulWidget {
 
 class _AdminAccountState extends State<AdminAccount> {
   bool isLoading = true;
+  Map<String, dynamic>? user;
+
   @override
   void initState() {
     super.initState();
@@ -20,14 +24,14 @@ class _AdminAccountState extends State<AdminAccount> {
   void _logout() {
     UserStorage.clear();
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (ctx) => Register()),
+      MaterialPageRoute(builder: (ctx) => const Register()),
       (route) => false,
     );
   }
 
-  Map<String, dynamic>? user;
   Future<void> loadUser() async {
     final userData = await UserStorage.getUser();
+    if (!mounted) return;
     setState(() {
       user = userData;
       isLoading = false;
@@ -36,115 +40,198 @@ class _AdminAccountState extends State<AdminAccount> {
 
   @override
   Widget build(BuildContext context) {
+    final name = user?['name']?.toString() ?? 'Unknown User';
+    final email = user?['email']?.toString() ?? 'No email';
+    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'A';
+
     return Scaffold(
-      appBar: AppBar(title: Text('My Account'), centerTitle: true),
+      backgroundColor: AppColors.surfaceContainerLowest,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        title: Text(
+          'My Account',
+          style: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+            color: AppColors.onSurface,
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: isLoading
-          ? Center(
-              child: CircleAvatar(
-                backgroundColor: Theme.of(context).colorScheme.onSurface,
-              ),
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
             )
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  SizedBox(height: 30),
-                  Container(
-                    padding: EdgeInsets.all(16),
-                    margin: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        // Avatar
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary.withOpacity(0.1),
-                          child: Icon(
-                            Icons.person,
-                            size: 30,
-                            color: Theme.of(context).colorScheme.primary,
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.35,
                           ),
+                          width: 0.8,
                         ),
-
-                        SizedBox(width: 16),
-
-                        // User Info
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                user?['name'] ?? 'Unknown User',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-
-                              SizedBox(height: 6),
-
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.email,
-                                    size: 16,
-                                    color: Colors.grey,
-                                  ),
-                                  SizedBox(width: 6),
-                                  Expanded(
-                                    child: Text(
-                                      user?['email'] ?? 'No email',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Colors.grey.shade600,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.primaryAccent,
+                                  AppColors.primaryContainer,
                                 ],
                               ),
-                            ],
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                initial,
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
                           ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.onSurface,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.email_outlined,
+                                      size: 15,
+                                      color: AppColors.outline,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: Text(
+                                        email,
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13,
+                                          color: AppColors.onSurfaceVariant,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.35,
+                          ),
+                          width: 0.8,
                         ),
-                      ],
+                      ),
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: const Icon(
+                              Icons.person_outline,
+                              color: AppColors.primary,
+                            ),
+                            title: Text(
+                              'Edit Private Details',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                          Divider(
+                            height: 1,
+                            color: AppColors.outlineVariant.withValues(
+                              alpha: 0.3,
+                            ),
+                          ),
+                          ListTile(
+                            leading: const Icon(
+                              Icons.lock_outline,
+                              color: AppColors.primary,
+                            ),
+                            title: Text(
+                              'Change Password',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                          Divider(
+                            height: 1,
+                            color: AppColors.outlineVariant.withValues(
+                              alpha: 0.3,
+                            ),
+                          ),
+                          ListTile(
+                            leading: const Icon(
+                              Icons.logout_outlined,
+                              color: AppColors.error,
+                            ),
+                            title: Text(
+                              'Logout',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.error,
+                              ),
+                            ),
+                            onTap: _logout,
+                            trailing: const Icon(
+                              Icons.chevron_right,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 10),
-                  const Divider(),
-                  ListTile(
-                    leading: Icon(Icons.person_2_outlined),
-                    title: Text('Edit Private Details'),
-                    trailing: Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                  ),
-                  ListTile(
-                    leading: Icon(Icons.lock_outline),
-                    title: Text('Change Password'),
-                    trailing: Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                  ),
-                  ListTile(
-                    leading: Icon(
-                      Icons.logout_outlined,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    title: Text('Logout'),
-                    onTap: _logout,
-                    trailing: Icon(Icons.arrow_forward_ios_rounded, size: 18),
-                  ),
-                  const Divider(),
-                  SizedBox(height: 20),
-                ],
+                  ],
+                ),
               ),
             ),
     );

@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       darkTheme: buildDarkTheme(),
       theme: buildLightTheme(),
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.dark,
       title: 'Fix hostel',
       home: AuthWrapper(),
     );

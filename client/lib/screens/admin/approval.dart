@@ -1,3 +1,4 @@
+import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/admin/approval_components/approval_components.dart';
 import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
@@ -181,65 +182,75 @@ class _ApprovalState extends State<Approval> {
                   horizontal: 16,
                   vertical: 16,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Queue Operational Strip
-                    ApprovalQueueBanner(
-                      pendingCount: users.length,
-                      subtitle: 'Hostel Block Intake & Verification',
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: Breakpoints.maxContentWidth,
                     ),
-                    const SizedBox(height: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Queue Operational Strip
+                        ApprovalQueueBanner(
+                          pendingCount: users.length,
+                          subtitle: 'Hostel Block Intake & Verification',
+                        ),
+                        const SizedBox(height: 16),
 
-                    // Search & Filter Controls
-                    ApprovalSearchAndFilter(
-                      searchController: _searchController,
-                      onSearchChanged: (val) {
-                        setState(() {});
-                      },
-                      selectedFilter: _selectedFilter,
-                      availableFilters: _availableFilters,
-                      filterCounts: _filterCounts,
-                      onFilterSelected: (filter) {
-                        setState(() {
-                          _selectedFilter = filter;
-                        });
-                      },
+                        // Search & Filter Controls
+                        ApprovalSearchAndFilter(
+                          searchController: _searchController,
+                          onSearchChanged: (val) {
+                            setState(() {});
+                          },
+                          selectedFilter: _selectedFilter,
+                          availableFilters: _availableFilters,
+                          filterCounts: _filterCounts,
+                          onFilterSelected: (filter) {
+                            setState(() {
+                              _selectedFilter = filter;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Student Cards Stack or Empty State
+                        if (_filteredUsers.isEmpty)
+                          ApprovalEmptyState(
+                            isFiltered:
+                                users.isNotEmpty && _filteredUsers.isEmpty,
+                            onRefresh: () {
+                              setState(() {
+                                isUserLoading = true;
+                              });
+                              fetchUsers();
+                            },
+                          )
+                        else
+                          ListView.builder(
+                            itemCount: _filteredUsers.length,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemBuilder: (context, index) {
+                              final student = _filteredUsers[index];
+                              return StudentApprovalCard(
+                                key: ValueKey(
+                                  student['_id'] ?? index.toString(),
+                                ),
+                                student: student,
+                                onApprove: () {
+                                  approveUser(student['_id']);
+                                },
+                                onReject: () {
+                                  deleteUser(student['_id']);
+                                },
+                              );
+                            },
+                          ),
+                        const SizedBox(height: 24),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-
-                    // Student Cards Stack or Empty State
-                    if (_filteredUsers.isEmpty)
-                      ApprovalEmptyState(
-                        isFiltered: users.isNotEmpty && _filteredUsers.isEmpty,
-                        onRefresh: () {
-                          setState(() {
-                            isUserLoading = true;
-                          });
-                          fetchUsers();
-                        },
-                      )
-                    else
-                      ListView.builder(
-                        itemCount: _filteredUsers.length,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          final student = _filteredUsers[index];
-                          return StudentApprovalCard(
-                            key: ValueKey(student['_id'] ?? index.toString()),
-                            student: student,
-                            onApprove: () {
-                              approveUser(student['_id']);
-                            },
-                            onReject: () {
-                              deleteUser(student['_id']);
-                            },
-                          );
-                        },
-                      ),
-                    const SizedBox(height: 24),
-                  ],
+                  ),
                 ),
               ),
             ),

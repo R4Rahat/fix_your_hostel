@@ -50,6 +50,7 @@ class PrivateComplaintView extends StatelessWidget {
   }
 
   Widget _buildTicketCard({
+    required BuildContext context,
     required String ticketId,
     required String status,
     required Color statusColor,
@@ -57,7 +58,9 @@ class PrivateComplaintView extends StatelessWidget {
     required String category,
     required String hostelBlock,
     required String roomNumber,
+    required String rollNo,
     required bool isAdmin,
+    required bool showRemarksSection,
     required bool hasRemarks,
     required String? adminRemarks,
     required String reporterName,
@@ -88,60 +91,67 @@ class PrivateComplaintView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Meta row: Ticket ID & Confidentiality Badge
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'TICKET ID ',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8,
-                            color: AppColors.outline,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(9999),
-                          ),
-                          child: Text(
-                            ticketId,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(9999),
-                      ),
-                      child: Row(
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.lock, size: 12, color: AppColors.onSurfaceVariant),
-                          const SizedBox(width: 4),
                           Text(
-                            'Confidential / Private',
+                            'TICKET ID ',
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.onSurfaceVariant,
+                              letterSpacing: 0.8,
+                              color: AppColors.outline,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(9999),
+                            ),
+                            child: Text(
+                              ticketId,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(9999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.lock, size: 12, color: AppColors.onSurfaceVariant),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Confidential / Private',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
 
@@ -160,12 +170,15 @@ class PrivateComplaintView extends StatelessWidget {
                   children: [
                     Icon(_getCategoryIcon(category), size: 15, color: AppColors.tertiary),
                     const SizedBox(width: 5),
-                    Text(
-                      category,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        category,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -377,12 +390,14 @@ class PrivateComplaintView extends StatelessWidget {
                       color: AppColors.secondary,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'Resolution History & Assigned Crew',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
+                    Expanded(
+                      child: Text(
+                        'Resolution History & Assigned Crew',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurface,
+                        ),
                       ),
                     ),
                   ],
@@ -498,7 +513,7 @@ class PrivateComplaintView extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            hasRemarks ? adminRemarks : 'Maintenance request logged with warden desk.',
+                            hasRemarks ? adminRemarks! : 'Maintenance request logged with warden desk.',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               color: AppColors.onSurfaceVariant,
@@ -530,8 +545,8 @@ class PrivateComplaintView extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // 5. Warden / Admin Remarks Section (if admin and remarks empty, or to edit)
-          if (isAdmin)
+          // 5. Warden / Admin Remarks Section (compact layout only; shown in sidebar on wide)
+          if (showRemarksSection)
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -549,12 +564,14 @@ class PrivateComplaintView extends StatelessWidget {
                     children: [
                       const Icon(Icons.rate_review_outlined, size: 18, color: AppColors.tertiary),
                       const SizedBox(width: 8),
-                      Text(
-                        'Warden / Admin Remarks',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.onSurface,
+                      Expanded(
+                        child: Text(
+                          'Warden / Admin Remarks',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.onSurface,
+                          ),
                         ),
                       ),
                     ],
@@ -608,7 +625,6 @@ class PrivateComplaintView extends StatelessWidget {
               ),
             ),
         ],
-      ),
     );
   }
 
@@ -635,6 +651,7 @@ class PrivateComplaintView extends StatelessWidget {
         final isWide = constraints.maxWidth >= 680;
 
         final mainContent = _buildTicketCard(
+          context: context,
           ticketId: ticketId,
           status: status,
           statusColor: statusColor,
@@ -642,7 +659,9 @@ class PrivateComplaintView extends StatelessWidget {
           category: category,
           hostelBlock: hostelBlock,
           roomNumber: roomNumber,
-          isAdmin: isWide ? false : isAdmin,
+          rollNo: rollNo,
+          isAdmin: isAdmin,
+          showRemarksSection: !isWide && isAdmin,
           hasRemarks: hasRemarks,
           adminRemarks: adminRemarks,
           reporterName: reporterName,
@@ -675,12 +694,14 @@ class PrivateComplaintView extends StatelessWidget {
                       children: [
                         const Icon(Icons.rate_review_outlined, size: 18, color: AppColors.tertiary),
                         const SizedBox(width: 8),
-                        Text(
-                          'Warden / Admin Remarks',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onSurface,
+                        Expanded(
+                          child: Text(
+                            'Warden / Admin Remarks',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onSurface,
+                            ),
                           ),
                         ),
                       ],
@@ -736,63 +757,80 @@ class PrivateComplaintView extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     // Status Action Buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 44,
-                            child: ElevatedButton.icon(
-                              onPressed: () => onStatusChanged('pending'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceContainerHigh,
-                                foregroundColor: AppColors.error,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                  side: BorderSide(
-                                    color: AppColors.error.withValues(alpha: 0.3),
-                                  ),
-                                ),
-                              ),
-                              icon: const Icon(Icons.replay, size: 16, color: AppColors.error),
-                              label: Text(
-                                'Reopen',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.error,
+                    LayoutBuilder(
+                      builder: (context, btnConstraints) {
+                        final reopenBtn = SizedBox(
+                          height: 44,
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () => onStatusChanged('pending'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.surfaceContainerHigh,
+                              foregroundColor: AppColors.error,
+                              elevation: 0,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                side: BorderSide(
+                                  color: AppColors.error.withValues(alpha: 0.3),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: SizedBox(
-                            height: 44,
-                            child: ElevatedButton.icon(
-                              onPressed: () => onStatusChanged('resolved'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryAccent,
-                                foregroundColor: Colors.white,
-                                elevation: 1,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              icon: const Icon(Icons.task_alt, size: 16, color: Colors.white),
-                              label: Text(
-                                'Resolved',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
+                            icon: const Icon(Icons.replay, size: 16, color: AppColors.error),
+                            label: Text(
+                              'Reopen',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.error,
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        );
+                        final resolvedBtn = SizedBox(
+                          height: 44,
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () => onStatusChanged('resolved'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryAccent,
+                              foregroundColor: Colors.white,
+                              elevation: 1,
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            icon: const Icon(Icons.task_alt, size: 16, color: Colors.white),
+                            label: Text(
+                              'Resolved',
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        );
+                        if (btnConstraints.maxWidth < 230) {
+                          return Column(
+                            children: [
+                              reopenBtn,
+                              const SizedBox(height: 8),
+                              resolvedBtn,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: reopenBtn),
+                            const SizedBox(width: 8),
+                            Expanded(child: resolvedBtn),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

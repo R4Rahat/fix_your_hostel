@@ -1,3 +1,4 @@
+import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/admin/widget/issue_card.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
 
@@ -79,7 +80,187 @@ class _AdminComplaintState extends State<AdminComplaint> {
     return s == 'pending' || s == 'in progress';
   }).length;
 
-  // ── Filter bottom sheet ──
+  // ── Shared filter controls (used by both mobile sheet & wide sidebar) ──
+  Widget _buildFilterSections({
+    required void Function(VoidCallback) applyUpdate,
+    required bool refetchOnChange,
+  }) {
+    Widget sectionLabel(String label) => Text(
+      label,
+      style: GoogleFonts.plusJakartaSans(
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
+        letterSpacing: 0.5,
+        color: AppColors.onSurfaceVariant,
+      ),
+    );
+
+    Widget chipRow<T>(
+      List<T> items,
+      T selected,
+      String Function(T) label,
+      void Function(T) onSelect,
+    ) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: items.map((item) {
+          final isSelected = item == selected;
+          return GestureDetector(
+            onTap: () {
+              applyUpdate(() => onSelect(item));
+              if (refetchOnChange) fetchComplaints();
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primaryAccent.withValues(alpha: 0.18)
+                    : AppColors.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.primaryAccent.withValues(alpha: 0.5)
+                      : AppColors.outlineVariant.withValues(alpha: 0.3),
+                  width: 0.9,
+                ),
+              ),
+              child: Text(
+                label(item),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ── Hostel Block ──
+        sectionLabel('HOSTEL BLOCK'),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: blocks.map((block) {
+            final isSelected = selectedBlocks.contains(block);
+            return GestureDetector(
+              onTap: () {
+                applyUpdate(() {
+                  if (isSelected) {
+                    selectedBlocks.remove(block);
+                  } else {
+                    selectedBlocks.add(block);
+                  }
+                });
+                if (refetchOnChange) fetchComplaints();
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primaryAccent.withValues(alpha: 0.18)
+                      : AppColors.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isSelected
+                        ? AppColors.primaryAccent.withValues(alpha: 0.5)
+                        : AppColors.outlineVariant.withValues(alpha: 0.3),
+                    width: 0.9,
+                  ),
+                ),
+                child: Text(
+                  block,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 22),
+
+        // ── Visibility ──
+        sectionLabel('VISIBILITY'),
+        const SizedBox(height: 10),
+        chipRow(
+          ['all', 'public', 'private'],
+          selectedVisibility,
+          (v) => v == 'all'
+              ? 'All'
+              : v == 'public'
+              ? 'Public'
+              : 'Private',
+          (v) => selectedVisibility = v,
+        ),
+        const SizedBox(height: 22),
+
+        // ── Status ──
+        sectionLabel('STATUS'),
+        const SizedBox(height: 10),
+        chipRow(
+          ['all', 'pending', 'in progress', 'resolved'],
+          selectedStatus,
+          (v) => v == 'all'
+              ? 'All'
+              : v == 'in progress'
+              ? 'In Progress'
+              : v[0].toUpperCase() + v.substring(1),
+          (v) => selectedStatus = v,
+        ),
+        const SizedBox(height: 22),
+
+        // ── Sort ──
+        sectionLabel('SORT BY'),
+        const SizedBox(height: 10),
+        chipRow(
+          ['recent', 'priority', 'votes', 'oldest'],
+          selectedSort,
+          (v) => {
+            'recent': 'Most Recent',
+            'priority': 'Priority',
+            'votes': 'Highest Votes',
+            'oldest': 'Oldest First',
+          }[v]!,
+          (v) => selectedSort = v,
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  void _clearFilters() {
+    setState(() {
+      selectedBlocks.clear();
+      selectedVisibility = 'all';
+      selectedStatus = 'all';
+      selectedSort = 'recent';
+    });
+    fetchComplaints();
+  }
+
+  bool get _hasActiveFilters =>
+      selectedBlocks.isNotEmpty ||
+      selectedVisibility != 'all' ||
+      selectedStatus != 'all' ||
+      selectedSort != 'recent';
+
+  // ── Filter bottom sheet (mobile) ──
   void _openFilterSheet() {
     showModalBottomSheet(
       context: context,
@@ -91,63 +272,6 @@ class _AdminComplaintState extends State<AdminComplaint> {
       builder: (_) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            Widget _sectionLabel(String label) => Text(
-              label,
-              style: GoogleFonts.plusJakartaSans(
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
-                letterSpacing: 0.4,
-                color: AppColors.onSurfaceVariant,
-              ),
-            );
-
-            Widget _chipRow<T>(
-              List<T> items,
-              T selected,
-              String Function(T) label,
-              void Function(T) onSelect,
-            ) {
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: items.map((item) {
-                  final isSelected = item == selected;
-                  return GestureDetector(
-                    onTap: () => setModalState(() => onSelect(item)),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.primaryAccent.withValues(alpha: 0.18)
-                            : AppColors.surfaceContainerHigh,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.primaryAccent.withValues(alpha: 0.5)
-                              : AppColors.outlineVariant.withValues(alpha: 0.3),
-                          width: 0.9,
-                        ),
-                      ),
-                      child: Text(
-                        label(item),
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              );
-            }
-
             return Padding(
               padding: EdgeInsets.only(
                 left: 20,
@@ -160,7 +284,6 @@ class _AdminComplaintState extends State<AdminComplaint> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Handle + title
                     Center(
                       child: Container(
                         width: 36,
@@ -184,111 +307,9 @@ class _AdminComplaintState extends State<AdminComplaint> {
 
                     Expanded(
                       child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // ── Hostel Block ──
-                            _sectionLabel('HOSTEL BLOCK'),
-                            const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: blocks.map((block) {
-                                final isSelected = selectedBlocks.contains(
-                                  block,
-                                );
-                                return GestureDetector(
-                                  onTap: () => setModalState(() {
-                                    if (isSelected) {
-                                      selectedBlocks.remove(block);
-                                    } else {
-                                      selectedBlocks.add(block);
-                                    }
-                                  }),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 7,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? AppColors.primaryAccent.withValues(
-                                              alpha: 0.18,
-                                            )
-                                          : AppColors.surfaceContainerHigh,
-                                      borderRadius: BorderRadius.circular(999),
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? AppColors.primaryAccent
-                                                  .withValues(alpha: 0.5)
-                                            : AppColors.outlineVariant
-                                                  .withValues(alpha: 0.3),
-                                        width: 0.9,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      block,
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: isSelected
-                                            ? AppColors.primary
-                                            : AppColors.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                            const SizedBox(height: 22),
-
-                            // ── Visibility ──
-                            _sectionLabel('VISIBILITY'),
-                            const SizedBox(height: 10),
-                            _chipRow(
-                              ['all', 'public', 'private'],
-                              selectedVisibility,
-                              (v) => v == 'all'
-                                  ? 'All'
-                                  : v == 'public'
-                                  ? 'Public'
-                                  : 'Private',
-                              (v) => selectedVisibility = v,
-                            ),
-                            const SizedBox(height: 22),
-
-                            // ── Status ──
-                            _sectionLabel('STATUS'),
-                            const SizedBox(height: 10),
-                            _chipRow(
-                              ['all', 'pending', 'in progress', 'resolved'],
-                              selectedStatus,
-                              (v) => v == 'all'
-                                  ? 'All'
-                                  : v == 'in progress'
-                                  ? 'In Progress'
-                                  : v[0].toUpperCase() + v.substring(1),
-                              (v) => selectedStatus = v,
-                            ),
-                            const SizedBox(height: 22),
-
-                            // ── Sort ──
-                            _sectionLabel('SORT BY'),
-                            const SizedBox(height: 10),
-                            _chipRow(
-                              ['recent', 'priority', 'votes', 'oldest'],
-                              selectedSort,
-                              (v) => {
-                                'recent': 'Most Recent',
-                                'priority': 'Priority',
-                                'votes': 'Highest Votes',
-                                'oldest': 'Oldest First',
-                              }[v]!,
-                              (v) => selectedSort = v,
-                            ),
-                            const SizedBox(height: 8),
-                          ],
+                        child: _buildFilterSections(
+                          applyUpdate: setModalState,
+                          refetchOnChange: false,
                         ),
                       ),
                     ),
@@ -329,9 +350,175 @@ class _AdminComplaintState extends State<AdminComplaint> {
     );
   }
 
+  Widget _buildHeader({required bool isWide}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(isWide ? 20 : 16, 12, isWide ? 20 : 8, 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Complaints',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onSurface,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                if (!isComplaintsLoading && _activeCount > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryAccent.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.primaryAccent.withValues(alpha: 0.4),
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Text(
+                      '$_activeCount Active',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              if (!isWide) ...[
+                _HeaderIconBtn(
+                  icon: Icons.filter_list_rounded,
+                  onTap: _openFilterSheet,
+                ),
+                const SizedBox(width: 6),
+              ],
+              _HeaderIconBtn(
+                icon: Icons.refresh_rounded,
+                onTap: fetchComplaints,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComplaintsList({required EdgeInsets padding}) {
+    if (isComplaintsLoading) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+    if (_complaints.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.inbox_outlined,
+              size: 48,
+              color: AppColors.outline.withValues(alpha: 0.5),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'No Complaints Found',
+              style: GoogleFonts.plusJakartaSans(
+                color: AppColors.onSurfaceVariant,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return ListView.builder(
+      padding: padding,
+      itemCount: _complaints.length,
+      itemBuilder: (_, i) => IssueCard(
+        complaint: _complaints[i],
+        onTap: () => toComplaintDetails(_complaints[i]),
+      ),
+    );
+  }
+
+  Widget _buildFilterSidebar() {
+    return Container(
+      width: 276,
+      margin: const EdgeInsets.fromLTRB(20, 12, 0, 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+          width: 0.8,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Filter & Sort',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.onSurface,
+                ),
+              ),
+              if (_hasActiveFilters)
+                TextButton(
+                  onPressed: _clearFilters,
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(
+                    'Reset',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: SingleChildScrollView(
+              child: _buildFilterSections(
+                applyUpdate: setState,
+                refetchOnChange: true,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Status chip definitions
     final chips = [
       ('all', 'All'),
       ('pending', 'Pending'),
@@ -339,7 +526,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
       ('resolved', 'Resolved'),
     ];
 
-    Color _chipColor(String status) {
+    Color getChipColor(String status) {
       switch (status) {
         case 'pending':
           return AppColors.tertiary;
@@ -360,193 +547,138 @@ class _AdminComplaintState extends State<AdminComplaint> {
       child: Scaffold(
         backgroundColor: AppColors.surfaceContainerLowest,
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Header ──
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= Breakpoints.compact;
+
+              if (isWide) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: Breakpoints.maxContentWidth,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'Complaints',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.onSurface,
-                            letterSpacing: -0.4,
+                        _buildFilterSidebar(),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeader(isWide: true),
+                              const SizedBox(height: 12),
+                              Expanded(
+                                child: _buildComplaintsList(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    4,
+                                    20,
+                                    16,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 10),
-                        if (!isComplaintsLoading && _activeCount > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 3,
-                            ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(isWide: false),
+                  const SizedBox(height: 12),
+
+                  // ── Quick-filter chips (compact horizontal scroll) ──
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: chips.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) {
+                        final (status, label) = chips[i];
+                        final isActive = selectedStatus == status;
+                        final chipColor = getChipColor(status);
+                        final count = _countByStatus(status);
+
+                        return GestureDetector(
+                          onTap: () => _onChipStatusTap(status),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            padding: const EdgeInsets.symmetric(horizontal: 13),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryAccent.withValues(
-                                alpha: 0.18,
-                              ),
+                              color: isActive
+                                  ? (status == 'all'
+                                        ? AppColors.primaryAccent
+                                        : chipColor.withValues(alpha: 0.18))
+                                  : AppColors.surfaceContainerHigh,
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
-                                color: AppColors.primaryAccent.withValues(
-                                  alpha: 0.4,
-                                ),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              '$_activeCount Active',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        // Filter button
-                        _HeaderIconBtn(
-                          icon: Icons.filter_list_rounded,
-                          onTap: _openFilterSheet,
-                        ),
-                        const SizedBox(width: 6),
-                        // More options button
-                        _HeaderIconBtn(icon: Icons.more_vert, onTap: () {}),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // ── Quick-filter chips (horizontal scroll) ──
-              SizedBox(
-                height: 36,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: chips.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final (status, label) = chips[i];
-                    final isActive = selectedStatus == status;
-                    final chipColor = _chipColor(status);
-                    final count = _countByStatus(status);
-
-                    return GestureDetector(
-                      onTap: () => _onChipStatusTap(status),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? (status == 'all'
-                                    ? AppColors.primaryAccent
-                                    : chipColor.withValues(alpha: 0.18))
-                              : AppColors.surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: isActive
-                                ? (status == 'all'
-                                      ? AppColors.primaryAccent
-                                      : chipColor.withValues(alpha: 0.45))
-                                : AppColors.outlineVariant.withValues(
-                                    alpha: 0.3,
-                                  ),
-                            width: 0.9,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (status != 'all') ...[
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? chipColor
-                                      : chipColor.withValues(alpha: 0.5),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                            Text(
-                              isComplaintsLoading ? label : '$label ($count)',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
                                 color: isActive
                                     ? (status == 'all'
-                                          ? Colors.white
-                                          : chipColor)
-                                    : AppColors.onSurfaceVariant,
+                                          ? AppColors.primaryAccent
+                                          : chipColor.withValues(alpha: 0.45))
+                                    : AppColors.outlineVariant.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                width: 0.9,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 10),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (status != 'all') ...[
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: isActive
+                                          ? chipColor
+                                          : chipColor.withValues(alpha: 0.5),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 5),
+                                ],
+                                Text(
+                                  isComplaintsLoading
+                                      ? label
+                                      : '$label ($count)',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: isActive
+                                        ? (status == 'all'
+                                              ? Colors.white
+                                              : chipColor)
+                                        : AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
 
-              // ── List ──
-              Expanded(
-                child: isComplaintsLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      )
-                    : _complaints.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.inbox_outlined,
-                              size: 48,
-                              color: AppColors.outline.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              'No Complaints Found',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.onSurfaceVariant,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 4,
-                        ),
-                        itemCount: _complaints.length,
-                        itemBuilder: (_, i) => IssueCard(
-                          complaint: _complaints[i],
-                          onTap: () => toComplaintDetails(_complaints[i]),
-                        ),
+                  Expanded(
+                    child: _buildComplaintsList(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 4,
                       ),
-              ),
-            ],
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

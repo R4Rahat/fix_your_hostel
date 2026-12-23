@@ -1,7 +1,9 @@
+import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
 import 'package:client/screens/hosteller/widgets/empty_list.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
 import 'package:client/screens/hosteller/widgets/raise_card.dart';
+import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:client/util/user_storage.dart';
@@ -72,6 +74,7 @@ class _MyIssuesState extends State<MyIssues> {
     // Show a centered boxed loader while user or complaints are loading
 
     return Scaffold(
+      backgroundColor: AppColors.surfaceContainerLowest,
       appBar: AppBar(
         title: Text('My Issues'),
         actions: [
@@ -112,31 +115,37 @@ class _MyIssuesState extends State<MyIssues> {
         ],
       ),
       body: (isComplaintLoading || isUserLoading)
-          ? ProgressIndicatoring()
+          ? const ProgressIndicatoring()
           : _complaints.isEmpty
-          ? EmptyList(message: 'No Complaints Reported Yet')
+          ? const EmptyList(message: 'No Complaints Reported Yet')
           : SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Center(
-                child: Column(
-                  children: [
-                    for (final complaint in _complaints)
-                      if (complaint['createdBy']['name'] == user?['name'])
-                        RaisedCard(
-                          complaint: complaint,
-                          onTap: () async {
-                            final response = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ComplaintDetails(complaint: complaint),
-                              ),
-                            );
-                            if (response == true) {
-                              fetchComplaints();
-                            }
-                          },
-                        ),
-                  ],
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: Breakpoints.maxContentWidth,
+                  ),
+                  child: Column(
+                    children: [
+                      for (final complaint in _complaints)
+                        if (complaint['createdBy']['name'] == user?['name'])
+                          RaisedCard(
+                            complaint: complaint,
+                            onTap: () async {
+                              final response = await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      ComplaintDetails(complaint: complaint),
+                                ),
+                              );
+                              if (response == true) {
+                                fetchComplaints();
+                              }
+                            },
+                          ),
+                    ],
+                  ),
                 ),
               ),
             ),

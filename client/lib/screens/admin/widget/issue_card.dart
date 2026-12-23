@@ -334,8 +334,6 @@ class IssueCard extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('👍', style: TextStyle(fontSize: 11)),
-                              const SizedBox(width: 4),
                               Text(
                                 '$upvotesCount Upvotes',
                                 style: GoogleFonts.plusJakartaSans(

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/image_input.dart';
 import 'package:client/services/api.dart';
@@ -122,7 +123,12 @@ class _AddComplaintState extends State<AddComplaint> {
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: Form(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: Breakpoints.compact,
+                ),
+                child: Form(
               key: _form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,6 +288,8 @@ class _AddComplaintState extends State<AddComplaint> {
                     ),
                   ),
                 ],
+              ),
+                ),
               ),
             ),
           ),

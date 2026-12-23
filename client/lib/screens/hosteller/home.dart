@@ -1,5 +1,6 @@
 // import 'package:client/main.dart';
 // import 'package:client/class/issues.dart';
+import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/hosteller/add_complaint.dart';
 import 'package:client/screens/hosteller/add_issue.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
@@ -100,7 +101,12 @@ class _HomeState extends State<Home> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: Breakpoints.maxContentWidth,
+                ),
+                child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(height: 15),
@@ -191,6 +197,8 @@ class _HomeState extends State<Home> {
                         },
                       ),
               ],
+                ),
+              ),
             ),
           ),
         ),

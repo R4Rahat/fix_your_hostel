@@ -98,7 +98,9 @@ class _AdminHomeState extends State<AdminHome> {
             : LayoutBuilder(
                 builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 900;
-                  final horizontalPadding = constraints.maxWidth >= 1200 ? 24.0 : 16.0;
+                  final horizontalPadding = constraints.maxWidth >= 1200
+                      ? 24.0
+                      : 16.0;
 
                   return Center(
                     child: ConstrainedBox(
@@ -114,7 +116,8 @@ class _AdminHomeState extends State<AdminHome> {
                           children: [
                             // Operational Status Eyebrow, Welcome Hero & Block Filter
                             AdminHeroHeader(
-                              adminName: admin?['name']?.toString() ?? 'Chief Warden',
+                              adminName:
+                                  admin?['name']?.toString() ?? 'Chief Warden',
                               selectedBlock: _selectedBlock,
                               onCycleBlock: _cycleBlockFilter,
                             ),
@@ -149,16 +152,21 @@ class _AdminHomeState extends State<AdminHome> {
                                   Expanded(
                                     flex: 5,
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         AdminQuickActions(
                                           totalComplaints: _complaints.length,
                                           onViewAllComplaints: () async {
-                                            final response = await Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (ctx) => const AdminComplaint(),
-                                              ),
-                                            );
+                                            final response =
+                                                await Navigator.of(
+                                                  context,
+                                                ).push(
+                                                  MaterialPageRoute(
+                                                    builder: (ctx) =>
+                                                        const AdminComplaint(),
+                                                  ),
+                                                );
                                             if (response == true) {
                                               fetchComplaints();
                                             }
@@ -166,7 +174,8 @@ class _AdminHomeState extends State<AdminHome> {
                                           onApproveRequests: () {
                                             Navigator.of(context).push(
                                               MaterialPageRoute(
-                                                builder: (ctx) => const Approval(),
+                                                builder: (ctx) =>
+                                                    const Approval(),
                                               ),
                                             );
                                           },
@@ -194,11 +203,13 @@ class _AdminHomeState extends State<AdminHome> {
                                   AdminQuickActions(
                                     totalComplaints: _complaints.length,
                                     onViewAllComplaints: () async {
-                                      final response = await Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder: (ctx) => const AdminComplaint(),
-                                        ),
-                                      );
+                                      final response =
+                                          await Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (ctx) =>
+                                                  const AdminComplaint(),
+                                            ),
+                                          );
                                       if (response == true) {
                                         fetchComplaints();
                                       }
@@ -212,7 +223,7 @@ class _AdminHomeState extends State<AdminHome> {
                                     },
                                   ),
                                   const SizedBox(height: 14),
-                                  const EmergencyDutyCard(),
+                                  // const EmergencyDutyCard(),
                                 ],
                               ),
                             const SizedBox(height: 16),
