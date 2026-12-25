@@ -126,7 +126,7 @@ class _AdminControlHubState extends State<AdminControlHub> {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  'Warden Desk',
+                  'Admin Desk',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -230,43 +230,12 @@ class _AdminControlHubState extends State<AdminControlHub> {
           ),
           const SizedBox(height: 14),
 
-          // Quick fill template tags
-          Text(
-            'Quick Fill Template',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              _buildTag(
-                '+ Staff assigned',
-                'Facilities crew assigned and dispatched',
-              ),
-              _buildTag(
-                '+ Parts ordered',
-                'Replacement parts ordered; work pending delivery',
-              ),
-              _buildTag('+ Inspected', 'Hostel supervisor inspected site'),
-              _buildTag(
-                '+ Fixed & tested',
-                'Maintenance completed and tested on site',
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
           // Official Warden Remarks Input
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Official Warden Remarks',
+                'Official Admin Remarks',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
