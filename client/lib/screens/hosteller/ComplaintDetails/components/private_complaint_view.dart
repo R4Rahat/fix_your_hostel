@@ -1,6 +1,7 @@
 import 'package:client/screens/hosteller/ComplaintDetails/components/evidence_viewer.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/reporter_profile_card.dart';
 import 'package:client/theme/app_colors.dart';
+import 'package:client/core/utils/phone.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -57,11 +58,12 @@ class PrivateComplaintView extends StatelessWidget {
     required String ticketId,
     required String status,
     required Color statusColor,
-    required String priority,
+
     required String category,
     required String hostelBlock,
     required String roomNumber,
     required String rollNo,
+    required String phone,
     required bool isAdmin,
     required bool showRemarksSection,
     required bool hasRemarks,
@@ -338,37 +340,6 @@ class PrivateComplaintView extends StatelessWidget {
                       ],
                     ),
                   ),
-
-                  // Priority Badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(9999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.priority_high,
-                          size: 13,
-                          color: AppColors.tertiary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${priority.toUpperCase()} PRIORITY',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -412,206 +383,19 @@ class PrivateComplaintView extends StatelessWidget {
           rollNo: rollNo,
           block: hostelBlock,
           room: roomNumber,
+          onCallTap: phone.isEmpty ? null : () => callNumber(phone),
         ),
         const SizedBox(height: 14),
 
-        // 4. Assigned Facilities Crew & Resolution History Card
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainer,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: AppColors.outlineVariant.withValues(alpha: 0.35),
-              width: 0.8,
+        if (hasRemarks) ...[
+          Card(
+            child: ListTile(
+              title: const Text('Admin Remarks'),
+              subtitle: Text(adminRemarks!),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.engineering_outlined,
-                    size: 19,
-                    color: AppColors.secondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Resolution History & Assigned Crew',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // Assigned Crew Info Tile
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerHighest,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.build,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Facilities Staff (${category.split('&').first.trim()})',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                          Text(
-                            'Hostel Maintenance Wing',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.call,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: AppColors.surfaceContainerHigh,
-                            behavior: SnackBarBehavior.floating,
-                            content: Text(
-                              'Dialing Facilities Maintenance Desk...',
-                              style: GoogleFonts.plusJakartaSans(
-                                color: AppColors.onSurface,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // 2-Step Timeline
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color: statusColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: statusColor.withValues(alpha: 0.3),
-                            width: 3,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        width: 1.5,
-                        height: 32,
-                        color: AppColors.outlineVariant.withValues(alpha: 0.3),
-                      ),
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.6),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          status == 'resolved'
-                              ? 'Work Verified & Closed'
-                              : 'Ticket Under Process',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onSurface,
-                          ),
-                        ),
-                        Text(
-                          hasRemarks
-                              ? adminRemarks!
-                              : 'Maintenance request logged with warden desk.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Ticket Created',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                        Text(
-                          'Logged by $reporterName',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11,
-                            color: AppColors.outline,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
+          const SizedBox(height: 14),
+        ],
 
         // 5. Warden / Admin Remarks Section (compact layout only; shown in sidebar on wide)
         if (showRemarksSection)
@@ -713,6 +497,7 @@ class PrivateComplaintView extends StatelessWidget {
         creator?['roomNumber']?.toString() ??
         creator?['roomNo']?.toString() ??
         '108';
+    final phone = creator?['phone']?.toString() ?? '';
     final rollNo =
         creator?['rollNo']?.toString() ??
         creator?['rollNumber']?.toString() ??
@@ -720,7 +505,6 @@ class PrivateComplaintView extends StatelessWidget {
     final status =
         complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
     final statusColor = _getStatusColor(status);
-    final priority = complaint['priority']?.toString() ?? 'high';
     final category =
         complaint['category']?.toString() ?? 'Furniture & Carpentry';
     final rawId = complaint['_id']?.toString() ?? '000000';
@@ -739,11 +523,12 @@ class PrivateComplaintView extends StatelessWidget {
           ticketId: ticketId,
           status: status,
           statusColor: statusColor,
-          priority: priority,
+
           category: category,
           hostelBlock: hostelBlock,
           roomNumber: roomNumber,
           rollNo: rollNo,
+          phone: phone,
           isAdmin: isAdmin,
           showRemarksSection: !isWide && isAdmin,
           hasRemarks: hasRemarks,
@@ -948,20 +733,6 @@ class PrivateComplaintView extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Left: ticket overview, evidence, reporter profile, resolution history
-                  Expanded(
-                    flex: 6,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(
-                        left: 20,
-                        right: 10,
-                        top: 16,
-                        bottom: 40,
-                      ),
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      child: mainContent,
-                    ),
-                  ),
                   // Right: admin remarks panel (admin only)
                   if (isAdmin)
                     Expanded(

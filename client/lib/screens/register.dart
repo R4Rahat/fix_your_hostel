@@ -25,7 +25,7 @@ class _RegisterState extends State<Register> {
   final TextEditingController rollNoController = TextEditingController();
   final TextEditingController hostelBlockController = TextEditingController();
   final TextEditingController roomNoController = TextEditingController();
-
+  final TextEditingController phoneController = TextEditingController();
   bool hidePassword = true;
   bool hideConfirmPassword = true;
   bool isLogin = true;
@@ -40,7 +40,7 @@ class _RegisterState extends State<Register> {
     rollNoController.dispose();
     hostelBlockController.dispose();
     roomNoController.dispose();
-
+    phoneController.dispose();
     super.dispose();
   }
 
@@ -108,6 +108,7 @@ class _RegisterState extends State<Register> {
           'hostelBlock': hostelBlockController.text.trim(),
           'roomNumber': roomNoController.text.trim(),
           'rollNo': rollNoController.text.trim(),
+          'phone': phoneController.text.trim(),
         };
 
         final response = await Auth.register(userCredentials);
@@ -538,6 +539,23 @@ class _RegisterState extends State<Register> {
               },
             ),
             const SizedBox(height: 12),
+            _buildTextFormField(
+              controller: phoneController,
+              label: 'Phone Number',
+              hint: '+916665558886',
+              icon: Icons.call_outlined,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              validator: (value) {
+                if (value == null ||
+                    value.trim().isEmpty ||
+                    value.length < 10) {
+                  return 'Enter a valid phone number';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
           ],
 
           // Email field
@@ -558,7 +576,6 @@ class _RegisterState extends State<Register> {
             },
           ),
           const SizedBox(height: 12),
-
           // Password & Confirm Password
           if (!isLogin && isWideForm)
             Row(

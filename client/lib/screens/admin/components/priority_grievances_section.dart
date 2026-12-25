@@ -14,7 +14,8 @@ class PriorityGrievancesSection extends StatefulWidget {
   final void Function(Map<String, dynamic> complaint) onComplaintTap;
 
   @override
-  State<PriorityGrievancesSection> createState() => _PriorityGrievancesSectionState();
+  State<PriorityGrievancesSection> createState() =>
+      _PriorityGrievancesSectionState();
 }
 
 class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
@@ -42,7 +43,7 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
         Row(
           children: [
             Text(
-              'Priority Grievances',
+              'Top Complaints',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -52,10 +53,7 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
             ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 7,
-                vertical: 1.5,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1.5),
               decoration: BoxDecoration(
                 color: AppColors.errorContainer,
                 borderRadius: BorderRadius.circular(9999),
@@ -153,10 +151,7 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
         if (widget.complaints.isEmpty)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              vertical: 24,
-              horizontal: 16,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
               color: AppColors.surfaceContainer,
               borderRadius: BorderRadius.circular(14),
@@ -216,4 +211,3 @@ class _PriorityGrievancesSectionState extends State<PriorityGrievancesSection> {
     );
   }
 }
-

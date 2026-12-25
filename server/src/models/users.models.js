@@ -13,42 +13,47 @@ const userSchema = new mongoose.Schema({
     trim: true,
     lowercase: true,
   },
+  phone: { 
+    type: String,
+    trim: true,
+    default: null
+   },
   password: {
     type: String,
     required: true,
   },
-  role:{
-    type:String,
-    enum:["hosteller", "admin"],
-    default:"hosteller"
+  role: {
+    type: String,
+    enum: ["hosteller", "admin"],
+    default: "hosteller"
   },
-  hostelBlock:{
-    type:String,
-    default:null,
+  hostelBlock: {
+    type: String,
+    default: null,
   },
-  roomNumber:{
-    type:String,
-    default:null,
+  roomNumber: {
+    type: String,
+    default: null,
   },
-  isActive:{
-    type:Boolean,
-    default:true,
+  isActive: {
+    type: Boolean,
+    default: true,
   },
-  isApproved:{
-    type:Boolean,
-    default:false
+  isApproved: {
+    type: Boolean,
+    default: false
   },
-rollNo: { 
-  type: String,
-  trim: true, 
-  default: null 
-},
-  createdAt:{
-    type:Date,
+  rollNo: {
+    type: String,
+    trim: true,
+    default: null
+  },
+  createdAt: {
+    type: Date,
     default: new Date()
   }
-},{
-    timestamps:true
+}, {
+  timestamps: true
 });
 
 // userSchema.index({email:1})

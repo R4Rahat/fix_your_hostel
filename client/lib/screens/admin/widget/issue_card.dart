@@ -231,7 +231,7 @@ class IssueCard extends StatelessWidget {
                       ),
                     ),
 
-                    // Priority tag (only if present)
+             
                   ],
                 ),
                 const SizedBox(height: 9),

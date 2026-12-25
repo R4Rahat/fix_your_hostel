@@ -9,7 +9,6 @@ class ReporterProfileCard extends StatelessWidget {
     this.rollNo,
     this.block,
     this.room,
-    this.onChatTap,
     this.onCallTap,
   });
 
@@ -17,7 +16,6 @@ class ReporterProfileCard extends StatelessWidget {
   final String? rollNo;
   final String? block;
   final String? room;
-  final VoidCallback? onChatTap;
   final VoidCallback? onCallTap;
 
   @override
@@ -126,32 +124,6 @@ class ReporterProfileCard extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surfaceContainerHigh,
-                  padding: const EdgeInsets.all(8),
-                ),
-                icon: const Icon(
-                  Icons.chat_bubble_outline,
-                  size: 17,
-                  color: AppColors.primary,
-                ),
-                onPressed: onChatTap ??
-                    () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: AppColors.surfaceContainerHigh,
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            'Chat initiated with $name',
-                            style: GoogleFonts.plusJakartaSans(color: AppColors.onSurface),
-                          ),
-                        ),
-                      );
-                    },
-              ),
-              const SizedBox(width: 6),
               IconButton(
                 visualDensity: VisualDensity.compact,
                 style: IconButton.styleFrom(

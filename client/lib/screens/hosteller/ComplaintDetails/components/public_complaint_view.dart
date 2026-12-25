@@ -3,6 +3,7 @@ import 'package:client/screens/hosteller/ComplaintDetails/components/admin_contr
 import 'package:client/screens/hosteller/ComplaintDetails/components/evidence_viewer.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/reporter_profile_card.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/voting_widget.dart';
+import 'package:client/core/utils/phone.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -61,11 +62,11 @@ class PublicComplaintView extends StatelessWidget {
     required String ticketId,
     required String status,
     required Color statusColor,
-    required String priority,
     required String hostelBlock,
     required String roomNumber,
     required String reporterName,
     required String rollNo,
+    required String phone,
     required List<dynamic> images,
     required bool isAdmin,
     required BuildContext context,
@@ -276,14 +277,6 @@ class PublicComplaintView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '• Priority ${priority.toUpperCase()}',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.outline,
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -348,20 +341,28 @@ class PublicComplaintView extends StatelessWidget {
           rollNo: rollNo,
           block: hostelBlock,
           room: roomNumber,
+          onCallTap: phone.isEmpty ? null : () => callNumber(phone),
         ),
         const SizedBox(height: 14),
 
         // 4. Community Endorsement & Voting Widget
-        if(!isAdmin)
-        VotingWidget(
-          upvotesCount: upvoteCount,
-          downvotesCount: downvoteCount,
-          isUpvoted: isUpvoted,
-          isDownvoted: isDownvoted,
-          isLoading: isVotingLoading,
-          onUpVote: onUpVote,
-          onDownVote: onDownVote,
-        ),
+        if (isAdmin)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.how_to_vote_outlined),
+              title: Text('Upvotes: $upvoteCount   Downvotes: $downvoteCount'),
+            ),
+          )
+        else
+          VotingWidget(
+            upvotesCount: upvoteCount,
+            downvotesCount: downvoteCount,
+            isUpvoted: isUpvoted,
+            isDownvoted: isDownvoted,
+            isLoading: isVotingLoading,
+            onUpVote: onUpVote,
+            onDownVote: onDownVote,
+          ),
       ],
     );
   }
@@ -408,10 +409,10 @@ class PublicComplaintView extends StatelessWidget {
         creator?['rollNo']?.toString() ??
         creator?['rollNumber']?.toString() ??
         'CS-2022';
+    final phone = creator?['phone']?.toString() ?? '';
     final status =
         complaint['status']?.toString().toLowerCase().trim() ?? 'pending';
     final statusColor = _getStatusColor(status);
-    final priority = complaint['priority']?.toString() ?? 'high';
     final rawId = complaint['_id']?.toString() ?? '000000';
     final ticketId = _formatTicketId(rawId);
     final images = (complaint['images'] as List?) ?? [];
@@ -445,10 +446,11 @@ class PublicComplaintView extends StatelessWidget {
                         ticketId: ticketId,
                         status: status,
                         statusColor: statusColor,
-                        priority: priority,
+
                         hostelBlock: hostelBlock,
                         roomNumber: roomNumber,
                         reporterName: reporterName,
+                        phone: phone,
                         rollNo: rollNo,
                         images: images,
                         isAdmin: isAdmin,
@@ -502,9 +504,9 @@ class PublicComplaintView extends StatelessWidget {
                 ticketId: ticketId,
                 status: status,
                 statusColor: statusColor,
-                priority: priority,
                 hostelBlock: hostelBlock,
                 roomNumber: roomNumber,
+                phone: phone,
                 reporterName: reporterName,
                 rollNo: rollNo,
                 images: images,

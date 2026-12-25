@@ -15,7 +15,8 @@ export const seedAdmin = async () => {
         name:"Admin",
         email:"admin@hostel.com",
         password: hashedPassword,
-        role:"admin"
+        role:"admin",
+        isApproved:true,
     });
 
     console.log("Default admin created")

@@ -47,7 +47,6 @@ class AdminQuickActions extends StatelessWidget {
         // Action 2: Student Approval Requests
         QuickButton(
           title: 'Student Approval Requests',
-          subtitle: 'Night-out passes & room change',
           badgeText: 'Pending',
           icon: Icons.how_to_reg,
           accentColor: AppColors.secondary,
@@ -124,4 +123,3 @@ class AdminQuickActions extends StatelessWidget {
     );
   }
 }
-

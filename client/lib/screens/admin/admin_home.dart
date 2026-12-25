@@ -211,7 +211,6 @@ class _AdminHomeState extends State<AdminHome> {
                                     },
                                   ),
                                   const SizedBox(height: 14),
-                                  // const EmergencyDutyCard(),
                                 ],
                               ),
                             const SizedBox(height: 16),

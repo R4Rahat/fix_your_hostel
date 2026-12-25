@@ -30,17 +30,6 @@ class RaisedCard extends StatelessWidget {
       );
     }
 
-    Widget priorityBadge(String text) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(text, style: const TextStyle(fontSize: 12)),
-      );
-    }
-
     final cardWidth = screenWidth - (margin * 2);
     return GestureDetector(
       onTap: onTap,
@@ -122,11 +111,6 @@ class RaisedCard extends StatelessWidget {
                                 statusBadge(
                                   toUpperCamelCase(
                                     complaint?['status'] ?? 'Unknown',
-                                  ),
-                                ),
-                                priorityBadge(
-                                  toUpperCamelCase(
-                                    complaint?['priority'] ?? 'Unknown',
                                   ),
                                 ),
                               ],

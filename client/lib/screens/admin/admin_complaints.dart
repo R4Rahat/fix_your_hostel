@@ -265,7 +265,6 @@ class _AdminComplaintState extends State<AdminComplaint> {
           selectedSort,
           (v) => {
             'recent': 'Most Recent',
-            'priority': 'Priority',
             'votes': 'Highest Votes',
             'oldest': 'Oldest First',
           }[v]!,
@@ -486,7 +485,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
       itemCount: visible.length,
       itemBuilder: (_, i) => IssueCard(
         complaint: visible[i],
-        onTap: () => toComplaintDetails(visible [i]),
+        onTap: () => toComplaintDetails(visible[i]),
       ),
     );
   }

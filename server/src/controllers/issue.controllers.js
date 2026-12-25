@@ -60,6 +60,7 @@ export const getIssues = async (req, res) => {
     //     }).populate("createdBy", "name email hostelBlock roomNumber");
     // }
     const {type,priority,status} = req.query;
+     const isAdmin = req.user.role === "admin";
     let query = {}
 
     
@@ -71,7 +72,9 @@ export const getIssues = async (req, res) => {
     }else{
        query.$or = [{ type: "public" }, { createdBy: req.user.id }];
     }
-    const issues = await Issue.find(query).populate("createdBy", "name rollNo email hostelBlock roomNumber")
+    const fields =
+      "name rollNo email hostelBlock roomNumber" + (isAdmin ? " phone" : "");
+    const issues = await Issue.find(query).populate("createdBy", fields);
 
 
     res.status(200).json(issues)
