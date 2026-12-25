@@ -19,7 +19,6 @@ class _AdminHomeState extends State<AdminHome> {
   bool isAdminLoading = true;
   bool isComplaintsLoading = true;
   List<dynamic> _complaints = [];
-  String _selectedBlock = 'Block B';
 
   int getCount(String status) {
     int count = 0;
@@ -66,14 +65,6 @@ class _AdminHomeState extends State<AdminHome> {
     });
   }
 
-  void _cycleBlockFilter() {
-    final blocks = ['Block B', 'Block A', 'All Blocks'];
-    final currentIndex = blocks.indexOf(_selectedBlock);
-    setState(() {
-      _selectedBlock = blocks[(currentIndex + 1) % blocks.length];
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final topComplaints =
@@ -116,10 +107,7 @@ class _AdminHomeState extends State<AdminHome> {
                           children: [
                             // Operational Status Eyebrow, Welcome Hero & Block Filter
                             AdminHeroHeader(
-                              adminName:
-                                  admin?['name']?.toString() ?? 'Chief Warden',
-                              selectedBlock: _selectedBlock,
-                              onCycleBlock: _cycleBlockFilter,
+                              adminName: admin?['name']?.toString() ?? ' ',
                             ),
                             const SizedBox(height: 14),
 

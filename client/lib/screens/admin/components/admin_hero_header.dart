@@ -3,16 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AdminHeroHeader extends StatelessWidget {
-  const AdminHeroHeader({
-    super.key,
-    required this.adminName,
-    required this.selectedBlock,
-    required this.onCycleBlock,
-  });
+  const AdminHeroHeader({super.key, required this.adminName});
 
   final String adminName;
-  final String selectedBlock;
-  final VoidCallback onCycleBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -48,52 +41,7 @@ class AdminHeroHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-
-        // Block Filter Pill
-        InkWell(
-          onTap: onCycleBlock,
-          borderRadius: BorderRadius.circular(9999),
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(9999),
-              border: Border.all(
-                color: AppColors.outlineVariant.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.domain,
-                  size: 15,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  selectedBlock,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.onSurface,
-                  ),
-                ),
-                const SizedBox(width: 2),
-                const Icon(
-                  Icons.expand_more,
-                  size: 16,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
 }
-

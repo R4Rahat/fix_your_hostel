@@ -352,6 +352,7 @@ class PublicComplaintView extends StatelessWidget {
         const SizedBox(height: 14),
 
         // 4. Community Endorsement & Voting Widget
+        if(!isAdmin)
         VotingWidget(
           upvotesCount: upvoteCount,
           downvotesCount: downvoteCount,

@@ -9,7 +9,7 @@ export const seedAdmin = async () => {
         return
     }
 
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
 
     await User.create({
         name:"Admin",

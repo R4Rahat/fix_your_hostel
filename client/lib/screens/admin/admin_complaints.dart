@@ -29,6 +29,35 @@ class _AdminComplaintState extends State<AdminComplaint> {
   late String selectedStatus;
 
   final List<String> blocks = ['Block A', 'Block B', 'Block C', 'Block D'];
+  String _blockKey(String? b) =>
+      (b ?? '').toLowerCase().replaceAll('block', '').trim();
+
+  List<dynamic> get _visibleComplaints {
+    final wanted = selectedBlocks.map(_blockKey).toSet();
+    final list = _complaints
+        .where(
+          (c) =>
+              wanted.isEmpty ||
+              wanted.contains(_blockKey(c['createdBy']?['hostelBlock'])),
+        )
+        .toList();
+
+    const rank = {'high': 0, 'medium': 1, 'low': 2};
+    int votes(c) => (c['upvotes'] as List?)?.length ?? 0;
+    DateTime date(c) => DateTime.parse(c['createdAt']);
+
+    list.sort(
+      (a, b) => switch (selectedSort) {
+        'priority' => (rank[a['priority']] ?? 1).compareTo(
+          rank[b['priority']] ?? 1,
+        ),
+        'votes' => votes(b).compareTo(votes(a)),
+        'oldest' => date(a).compareTo(date(b)),
+        _ => date(b).compareTo(date(a)),
+      },
+    );
+    return list;
+  }
 
   @override
   void initState() {
@@ -428,7 +457,8 @@ class _AdminComplaintState extends State<AdminComplaint> {
         child: CircularProgressIndicator(color: AppColors.primary),
       );
     }
-    if (_complaints.isEmpty) {
+    final visible = _visibleComplaints;
+    if (visible.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -453,10 +483,10 @@ class _AdminComplaintState extends State<AdminComplaint> {
     }
     return ListView.builder(
       padding: padding,
-      itemCount: _complaints.length,
+      itemCount: visible.length,
       itemBuilder: (_, i) => IssueCard(
-        complaint: _complaints[i],
-        onTap: () => toComplaintDetails(_complaints[i]),
+        complaint: visible[i],
+        onTap: () => toComplaintDetails(visible [i]),
       ),
     );
   }
