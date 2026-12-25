@@ -1,130 +1,131 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
-class ImageInput extends StatefulWidget {
-  const ImageInput({super.key, required this.onSelectImage});
-  final void Function(File image) onSelectImage;
-  @override
-  State<ImageInput> createState() {
-    return _ImageInput();
-  }
-}
+/// Photo picker: an upload box when empty, a preview once [image] is set.
+class ImageInput extends StatelessWidget {
+  const ImageInput({
+    super.key,
+    required this.image,
+    required this.onChanged,
+    this.hint = 'Camera or gallery',
+  });
 
-class _ImageInput extends State<ImageInput> {
-  File? _selectedImage;
+  final File? image;
+  final ValueChanged<File?> onChanged;
+  final String hint;
 
-  void _takeImage() async {
-    final imagePicker = ImagePicker();
-    final pickedImage = await imagePicker.pickImage(
-      source: ImageSource.camera,
+  Future<void> _pick(ImageSource source) async {
+    final picked = await ImagePicker().pickImage(
+      source: source,
       maxWidth: 1200,
       maxHeight: 1200,
-      imageQuality: 100,
+      imageQuality: 85,
     );
-    if (pickedImage == null) {
-      return;
-    }
-    setState(() {
-      _selectedImage = File(pickedImage.path);
-    });
-    widget.onSelectImage(_selectedImage!);
+    if (picked != null) onChanged(File(picked.path));
   }
 
-  Future<void> _pickFromGallery() async {
-    final imagePicker = ImagePicker();
-    final pickedImage = await imagePicker.pickImage(
-      source: ImageSource.gallery,
-
-      imageQuality: 100,
-    );
-    if (pickedImage == null) {
-      return;
-    }
-    setState(() {
-      _selectedImage = File(pickedImage.path);
-    });
-    widget.onSelectImage(_selectedImage!);
-  }
-
-  void _showImageSourceDialog(BuildContext context) {
-    showDialog(
+  Future<void> _chooseSource(BuildContext context) async {
+    final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          "Select Image",
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
-        content: Column(
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
-
           children: [
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                _pickFromGallery();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                minimumSize: Size(250, 50),
-              ),
-              icon: Icon(
-                Icons.photo,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              label: Text(
-                "Choose from Gallery",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
             ),
-            SizedBox(height: 10),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                _takeImage();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                minimumSize: Size(250, 50),
-              ),
-              icon: Icon(
-                Icons.camera_alt,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              label: Text(
-                "Click Image",
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 16,
-                ),
-              ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
           ],
         ),
       ),
     );
+    if (source != null) await _pick(source);
   }
 
   @override
   Widget build(BuildContext context) {
-    Widget content = OutlinedButton.icon(
-      onPressed: () {
-        _showImageSourceDialog(context);
-      },
-      icon: const Icon(Icons.image_outlined),
-      label: const Text('Add Images'),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white70,
-        side: BorderSide(color: Colors.white24),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-    );
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final radius = BorderRadius.circular(14);
+    final file = image;
 
-    return content;
+    if (file == null) {
+      return Material(
+        color: colors.surfaceContainer,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () => _chooseSource(context),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: colors.primary.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.add_a_photo_outlined,
+                  size: 36,
+                  color: colors.primary,
+                ),
+                const SizedBox(height: 10),
+                Text('Add a photo', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(
+                  hint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: radius,
+          child: Container(
+            width: double.infinity,
+            height: 220,
+            color: colors.surfaceContainer,
+            child: Image.file(file, fit: BoxFit.contain),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton.icon(
+              onPressed: () => _chooseSource(context),
+              icon: const Icon(Icons.refresh),
+              label: const Text('Change'),
+            ),
+            TextButton.icon(
+              onPressed: () => onChanged(null),
+              style: TextButton.styleFrom(foregroundColor: colors.error),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Remove'),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:client/class/issues.dart';
 import 'package:client/screens/dialog_box.dart';
+import 'package:client/screens/hosteller/widgets/form_widgets.dart';
 import 'package:client/screens/hosteller/widgets/image_input.dart';
 import 'package:client/services/api.dart';
-import 'package:client/util/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'dart:io';
 
@@ -17,22 +17,7 @@ class AddIssue extends StatefulWidget {
 
 class _AddIssue extends State<AddIssue> {
   bool isLoading = false;
-  Map<String, dynamic>? user;
   File? selectedImage;
-  @override
-  initState() {
-    super.initState();
-    loadUser();
-  }
-
-  Future<void> loadUser() async {
-    var userData = await UserStorage.getUser();
-    setState(() {
-      user = userData;
-    });
-    print("user data loged :${userData.toString()}");
-  }
-
   final _form = GlobalKey<FormState>();
   Categories? selectedCategory;
   TextEditingController titleController = TextEditingController();
@@ -64,11 +49,11 @@ class _AddIssue extends State<AddIssue> {
       "image": selectedImage,
       "category": selectedCategory?.name,
     });
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });
     if (response != null) {
-      if (!mounted) return;
       showDialog(
         context: context,
         builder: (context) {
@@ -82,7 +67,6 @@ class _AddIssue extends State<AddIssue> {
         },
       );
     } else {
-      if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -92,231 +76,100 @@ class _AddIssue extends State<AddIssue> {
     }
   }
 
-  void showLoadingDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          content: Row(
-            children: const [
-              CircularProgressIndicator(),
-              SizedBox(width: 20),
-              Text("Loading..."),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<double> _getImageRatio(File file) async {
-    final decodedImage = await decodeImageFromList(await file.readAsBytes());
-    return decodedImage.width / decodedImage.height;
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('List your issues', style: TextStyle(fontSize: 20)),
-      ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.all(12),
-              child: Form(
-                key: _form,
-                child: Column(
+    return PopScope(
+      canPop: !isLoading,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Report an Issue')),
+        body: FormPage(
+          isLoading: isLoading,
+          child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const FormHeader(
+                  icon: Icons.build_circle_outlined,
+                  title: 'Something needs fixing?',
+                  subtitle: 'Only you and the hostel admin can see this.',
+                ),
+                const SectionLabel('Title'),
+                TextFormField(
+                  controller: titleController,
+                  maxLength: 30,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  decoration: formDecoration(context, 'e.g. Fan not working'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Title cannot be empty';
+                    }
+                    return null;
+                  },
+                ),
+                const SectionLabel('Description'),
+                TextFormField(
+                  controller: descriptionController,
+                  maxLength: 200,
+                  minLines: 4,
+                  maxLines: 8,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: formDecoration(
+                    context,
+                    'What is wrong, and where?',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Description cannot be empty';
+                    }
+                    return null;
+                  },
+                ),
+                const SectionLabel('Category'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    TextFormField(
-                      controller: titleController,
-                      maxLength: 30,
-                      style: TextStyle(),
-                      decoration: InputDecoration(
-                        label: Text('Issue title'),
-                        hintText: 'Enter the Issue title',
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Title cannot be empty';
-                        }
-                        return null;
-                      },
-                    ),
-
-                    TextFormField(
-                      maxLength: 200,
-                      controller: descriptionController,
-                      maxLines: null, // 👈 allows unlimited lines
-                      keyboardType: TextInputType.multiline,
-                      textInputAction: TextInputAction.newline,
-                      decoration: InputDecoration(
-                        label: Text('Description'),
-                        hintText: 'Describe the issue within 200 words',
-                        alignLabelWithHint:
-                            true, // 👈 keeps label aligned at top
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Description cannot be empty';
-                        }
-                        return null;
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    DropdownButtonFormField<Categories>(
-                      initialValue: selectedCategory,
-                      dropdownColor: Theme.of(context).colorScheme.surface,
-                      icon: Icon(
-                        Icons.keyboard_arrow_down,
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-                        color: Theme.of(context).colorScheme.onSurface,
-                      ),
-
-                      decoration: InputDecoration(
-                        labelText: 'Category',
-
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.white24),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                      items: Categories.values
-                          .map(
-                            (e) => DropdownMenuItem(
-                              value: e,
-                              child: Text(e.name.toLowerCase()),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          if (value == null) {
-                            return;
-                          }
-                          selectedCategory = value;
-                        });
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    if (selectedImage != null) ...[
-                      Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            width: 1,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        child: FutureBuilder(
-                          future: _getImageRatio(selectedImage!),
-                          builder: (context, snapshot) {
-                            if (!snapshot.hasData) {
-                              return const SizedBox(
-                                height: 200,
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-
-                            return AspectRatio(
-                              aspectRatio: snapshot.data!,
-                              child: Image.file(
-                                selectedImage!,
-                                fit: BoxFit.contain,
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      SizedBox(height: 20),
-                    ],
-
-                    SizedBox(
-                      height: 50,
-                      width: double.infinity,
-                      child: ImageInput(
-                        onSelectImage: (value) {
+                    for (final category in Categories.values)
+                      ChoiceChip(
+                        label: Text(category.label),
+                        selected: selectedCategory == category,
+                        onSelected: (_) {
                           setState(() {
-                            selectedImage = value;
+                            selectedCategory = category;
                           });
                         },
                       ),
-                    ),
-
-                    SizedBox(height: 20),
-                    SizedBox(
-                      height: 50,
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _submit,
-                        style: TextButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.primary,
-                          fixedSize: Size(120, 50),
-                        ),
-
-                        child: Text(
-                          'Submit Issue',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 17,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onPrimaryContainer
-                                .withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 30),
-                    const SizedBox(height: 12),
-
-                    // 🔹 Cancel (Tertiary)
-                    Center(
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(color: Colors.white54),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
-              ),
+                const SectionLabel('Photo (required)'),
+                ImageInput(
+                  image: selectedImage,
+                  hint: 'A clear photo helps fix it faster',
+                  onChanged: (value) {
+                    setState(() {
+                      selectedImage = value;
+                    });
+                  },
+                ),
+                FormActions(
+                  label: 'Submit Issue',
+                  isLoading: isLoading,
+                  onSubmit: _submit,
+                ),
+              ],
             ),
           ),
-          if (isLoading)
-            Container(
-              color: Colors.black54,
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-        ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+// client/lib/screens/hosteller/widgets/issue_button.dart
 import 'package:material_ui/material_ui.dart';
 
 class IssueButton extends StatelessWidget {
@@ -7,60 +8,35 @@ class IssueButton extends StatelessWidget {
     required this.onTap,
     required this.buttonIcon,
   });
+
   final String buttonTitle;
   final void Function() onTap;
   final IconData buttonIcon;
+
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    const horizontalMargin = 12; // left + right padding
-    const spacing = 12.0; // SizedBox width between cards
-    final cardWidth = (screenWidth - (horizontalMargin * 2) - spacing) / 2;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: cardWidth,
-        height: 80,
+    final theme = Theme.of(context);
 
-        alignment: Alignment.center,
-        margin: EdgeInsets.only(bottom: 12, top: 20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: Theme.of(
-              context,
-            ).colorScheme.outlineVariant.withValues(alpha: 0.8),
-          ),
-          color: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHigh.withValues(alpha: 0.5),
-
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.05),
-              blurRadius: 30,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              buttonTitle,
-
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
-                fontSize: 16,
+    // No width here: the parent's Expanded decides how wide the button is.
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+          child: Column(
+            children: [
+              // Colour comes from the theme, so it shows in light mode too.
+              Icon(buttonIcon, size: 28, color: theme.colorScheme.primary),
+              const SizedBox(height: 8),
+              Text(
+                buttonTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall,
               ),
-            ),
-            SizedBox(width: 3),
-            Icon(buttonIcon, color: Colors.white),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,17 +1,15 @@
-// import 'package:client/main.dart';
-// import 'package:client/class/issues.dart';
+// client/lib/screens/hosteller/home.dart
 import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/hosteller/add_complaint.dart';
 import 'package:client/screens/hosteller/add_issue.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
 import 'package:client/screens/hosteller/widgets/empty_list.dart';
-import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
-
 import 'package:client/screens/hosteller/widgets/issue_button.dart';
-import 'package:client/util/user_storage.dart';
+import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
 import 'package:client/screens/hosteller/widgets/raise_card.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:client/services/api.dart';
+import 'package:client/util/user_storage.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -22,182 +20,138 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   bool isLoading = true;
+  Map<String, dynamic>? user;
+  List<dynamic> _complaints = [];
+
   @override
   void initState() {
     super.initState();
-    fetchComplaints();
-    loadUser();
+    _loadData();
   }
 
-  Map<String, dynamic>? user;
-  Future<void> loadUser() async {
+  // Loads the user first, then the complaints.
+  // We need the user's block before we can filter the list.
+  Future<void> _loadData() async {
     final userData = await UserStorage.getUser();
-    print(userData);
+    final data = await Api().getComplaints();
+
+    // The user may have left this screen while we were waiting.
+    // Calling setState after that would cause an error.
+    if (!mounted) return;
+
     setState(() {
       user = userData;
-    });
-    debugPrint(userData.toString());
-  }
-
-  void toAddIssuePage(BuildContext context) async {
-    final response = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (ctx) => const AddIssue()));
-    if (response == true) {
-      fetchComplaints();
-    }
-  }
-
-  void toAddComplaintPage(BuildContext context) async {
-    final response = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (ctx) => AddComplaint()));
-    if (response == true) {
-      fetchComplaints();
-    }
-  }
-
-  List<dynamic> _complaints = [];
-  void fetchComplaints() async {
-    print('Fetching complaints from API...');
-    Api api = Api();
-    var data = await api.getComplaints();
-    setState(() {
       _complaints = data;
       isLoading = false;
     });
   }
 
-  void toComplaintDetails(
-    BuildContext context,
-    Map<String, dynamic> complaint,
-  ) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (ctx) => ComplaintDetails(complaint: complaint),
-      ),
-    );
-
-    fetchComplaints();
+  // One function for every "open a screen, then refresh" action.
+  Future<void> _open(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (ctx) => page));
+    if (mounted) _loadData();
   }
+
+  // A getter: only public, unresolved complaints from my own block.
+  List<dynamic> get _blockComplaints => _complaints
+      .where(
+        (c) =>
+            c['type'] == 'public' &&
+            c['status'] != 'resolved' &&
+            c['createdBy']?['hostelBlock'] == user?['hostelBlock'],
+      )
+      .toList();
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final complaints = _blockComplaints;
+    final name = user?['name']?.toString() ?? '';
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
-
-      body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 5),
-        width: MediaQuery.of(context).size.width,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Theme.of(context).colorScheme.surface,
-              Theme.of(context).colorScheme.surface.withValues(alpha: 0.90),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: Breakpoints.maxContentWidth,
-                ),
-                child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(height: 15),
-                Container(
-                  padding: EdgeInsets.only(left: 16),
-                  alignment: Alignment.topLeft,
-                  child: Row(
-                    children: [
-                      Text(
-                        'Quick Actions',
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withValues(alpha: 0.8),
-                          fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(width: 4),
-                      Icon(
-                        Icons.bolt,
-                        size: 30,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.8),
-                      ),
-                    ],
-                  ),
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IssueButton(
-                      buttonTitle: 'My Room Issue',
-                      onTap: () {
-                        toAddIssuePage(context);
-                      },
-                      buttonIcon: Icons.home,
-                    ),
-                    SizedBox(width: 12),
-                    IssueButton(
-                      buttonTitle: 'Submit\nHostel Complaint',
-                      onTap: () {
-                        toAddComplaintPage(context);
-                      },
-                      buttonIcon: Icons.apartment,
-                    ),
-                  ],
-                ),
-
-                Container(
-                  padding: EdgeInsets.only(left: 16, top: 10),
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    'Reported Hostel Issues : ',
-
-                    style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withValues(alpha: 0.8),
-                      fontSize: 23,
+      body: SafeArea(
+        // Pull down to reload the list.
+        child: RefreshIndicator(
+          onRefresh: _loadData,
+          child: Center(
+            child: ConstrainedBox(
+              // Stops the content stretching too wide on tablets.
+              constraints: const BoxConstraints(
+                maxWidth: Breakpoints.maxContentWidth,
+              ),
+              // ListView scrolls by itself, so no SingleChildScrollView needed.
+              child: ListView(
+                // Lets pull-to-refresh work even when the list is short.
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // Greeting
+                  Text(
+                    name.isEmpty ? 'Hello' : 'Hello, $name',
+                    style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-                if (isLoading == true)
-                  Column(
-                    children: [SizedBox(height: 180), ProgressIndicatoring()],
-                  )
-                else if (_complaints.isEmpty)
-                  Column(
+                  const SizedBox(height: 4),
+                  Text(
+                    'What would you like to report?',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // The two main actions, sharing the width equally.
+                  Row(
                     children: [
-                      SizedBox(height: 180),
-                      EmptyList(message: 'No Complaints Reported Yet'),
-                    ],
-                  )
-                else
-                  for (final complaints in _complaints)
-                    if (complaints['type'] == 'public' &&
-                        complaints['createdBy']['hostelBlock'] ==
-                            user?['hostelBlock'] &&
-                        complaints['status'] != 'resolved')
-                      RaisedCard(
-                        complaint: complaints,
-                        onTap: () {
-                          toComplaintDetails(context, complaints);
-                        },
+                      Expanded(
+                        child: IssueButton(
+                          buttonTitle: 'My Room',
+                          buttonIcon: Icons.bed_outlined,
+                          onTap: () => _open(const AddIssue()),
+                        ),
                       ),
-              ],
-                ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: IssueButton(
+                          buttonTitle: 'Hostel',
+                          buttonIcon: Icons.apartment,
+                          onTap: () => _open(const AddComplaint()),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+
+                  Text(
+                    'Open issues in your block',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Show exactly one of: loading, empty message, or the cards.
+                  if (isLoading)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 80),
+                      child: Center(child: ProgressIndicatoring()),
+                    )
+                  else if (complaints.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 80),
+                      child: EmptyList(message: 'No open issues'),
+                    )
+                  else
+                    // "..." adds every card into this list of children.
+                    ...complaints.map(
+                      (complaint) => RaisedCard(
+                        complaint: complaint,
+                        onTap: () =>
+                            _open(ComplaintDetails(complaint: complaint)),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),

@@ -230,8 +230,6 @@ class IssueCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
-             
                   ],
                 ),
                 const SizedBox(height: 9),

@@ -1,11 +1,10 @@
 import 'dart:io';
 
-import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/dialog_box.dart';
+import 'package:client/screens/hosteller/widgets/form_widgets.dart';
 import 'package:client/screens/hosteller/widgets/image_input.dart';
 import 'package:client/services/api.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:client/util/user_storage.dart';
 
 class AddComplaint extends StatefulWidget {
   const AddComplaint({super.key});
@@ -16,22 +15,7 @@ class AddComplaint extends StatefulWidget {
 
 class _AddComplaintState extends State<AddComplaint> {
   bool isLoading = false;
-  Map<String, dynamic>? user;
   File? selectedImage;
-
-  @override
-  initState() {
-    super.initState();
-    loadUser();
-  }
-
-  Future<void> loadUser() async {
-    var userData = await UserStorage.getUser();
-    setState(() {
-      user = userData;
-    });
-    print("user data loged :${userData.toString()}");
-  }
 
   final _form = GlobalKey<FormState>();
   bool isPrivate = false;
@@ -57,11 +41,11 @@ class _AddComplaintState extends State<AddComplaint> {
       "image": selectedImage,
       "type": isPrivate ? "private" : "public",
     });
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });
     if (response != null) {
-      if (!mounted) return;
       showDialog(
         context: context,
         builder: (context) {
@@ -75,7 +59,6 @@ class _AddComplaintState extends State<AddComplaint> {
         },
       );
     } else {
-      if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -85,221 +68,116 @@ class _AddComplaintState extends State<AddComplaint> {
     }
   }
 
-  Future<double> _getImageRatio(File file) async {
-    final decodedImage = await decodeImageFromList(await file.readAsBytes());
-    return decodedImage.width / decodedImage.height;
-  }
-
-  void showLoadingDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          content: Row(
-            children: const [
-              CircularProgressIndicator(),
-              SizedBox(width: 20),
-              Text("Loading..."),
-            ],
-          ),
-        );
-      },
-    );
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Stack(
-      children: [
-        Scaffold(
-          appBar: AppBar(
-            title: const Text(
-              'Raise Hostel Complaint',
-              style: TextStyle(fontSize: 20),
-            ),
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: Breakpoints.compact,
+    return PopScope(
+      canPop: !isLoading,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Raise a Complaint')),
+        body: FormPage(
+          isLoading: isLoading,
+          child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const FormHeader(
+                  icon: Icons.campaign_outlined,
+                  title: 'Tell us what happened',
+                  subtitle: 'Choose who can see your complaint below.',
                 ),
-                child: Form(
-              key: _form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextFormField(
-                    controller: titleController,
-                    maxLength: 30,
-                    decoration: const InputDecoration(
-                      labelText: 'Complaint Title',
-                      hintText: 'Enter a short title',
-                      alignLabelWithHint: true,
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Title cannot be empty';
-                      }
-                      return null;
-                    },
+                const SectionLabel('Title'),
+                TextFormField(
+                  controller: titleController,
+                  maxLength: 30,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  decoration: formDecoration(context, 'Enter a short title'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Title cannot be empty';
+                    }
+                    return null;
+                  },
+                ),
+                const SectionLabel('Description'),
+                TextFormField(
+                  controller: descriptionController,
+                  maxLength: 200,
+                  minLines: 4,
+                  maxLines: 8,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: formDecoration(
+                    context,
+                    'Describe the complaint in detail',
                   ),
-
-                  const SizedBox(height: 16),
-
-                  TextFormField(
-                    controller: descriptionController,
-                    maxLength: 200,
-                    maxLines: null,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
-                    decoration: const InputDecoration(
-                      labelText: 'Description',
-                      hintText: 'Describe the issue in detail',
-                      alignLabelWithHint: true,
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Description cannot be empty';
-                      }
-                      return null;
-                    },
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Private Complaint',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Visible only to hostel admin',
-                            style: theme.textTheme.bodySmall!.copyWith(
-                              color: Colors.white60,
-                            ),
-                          ),
-                        ],
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Description cannot be empty';
+                    }
+                    return null;
+                  },
+                ),
+                const SectionLabel('Who can see this?'),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(
+                        value: false,
+                        icon: Icon(Icons.public),
+                        label: Text('Public'),
                       ),
-                      Switch(
-                        value: isPrivate,
-                        onChanged: (value) {
-                          setState(() {
-                            isPrivate = value;
-                          });
-                        },
-                        activeThumbColor: theme.colorScheme.primary,
+                      ButtonSegment(
+                        value: true,
+                        icon: Icon(Icons.lock_outline),
+                        label: Text('Private'),
                       ),
                     ],
+                    selected: {isPrivate},
+                    onSelectionChanged: (selection) {
+                      setState(() {
+                        isPrivate = selection.first;
+                      });
+                    },
                   ),
-
-                  const SizedBox(height: 28),
-
-                  if (selectedImage != null) ...[
-                    Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          width: 1,
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: FutureBuilder(
-                        future: _getImageRatio(selectedImage!),
-                        builder: (context, snapshot) {
-                          if (!snapshot.hasData) {
-                            return const SizedBox(
-                              height: 200,
-                              child: Center(child: CircularProgressIndicator()),
-                            );
-                          }
-
-                          return AspectRatio(
-                            aspectRatio: snapshot.data!,
-                            child: Image.file(
-                              selectedImage!,
-                              fit: BoxFit.contain,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    SizedBox(height: 20),
-                  ],
-
-                  SizedBox(
-                    height: 50,
-                    width: double.infinity,
-                    child: ImageInput(
-                      onSelectImage: (value) {
-                        setState(() {
-                          selectedImage = value;
-                        });
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                      ),
-                      child: const Text(
-                        'Submit Complaint',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // 🔹 Cancel (Tertiary)
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(color: Colors.white54),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                Text(
+                  isPrivate
+                      ? 'Visible only to you and the hostel admin.'
+                      : 'Visible to all hostellers and the admin.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SectionLabel('Photo (optional)'),
+                ImageInput(
+                  image: selectedImage,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedImage = value;
+                    });
+                  },
+                ),
+                FormActions(
+                  label: 'Submit Complaint',
+                  isLoading: isLoading,
+                  onSubmit: _submit,
+                ),
+              ],
             ),
           ),
         ),
-        if (isLoading)
-          Container(
-            color: Colors.black54,
-            child: const Center(child: CircularProgressIndicator()),
-          ),
-      ],
+      ),
     );
   }
 }
