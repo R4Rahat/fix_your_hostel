@@ -96,47 +96,43 @@ class RaisedCard extends StatelessWidget {
                         ],
                       ),
                       SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              SizedBox(width: 4),
-                              SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.7,
-                                child: Text(
-                                  complaint?['title'] ?? 'No Title',
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                  style: Theme.of(context).textTheme.titleLarge!
-                                      .copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                      // client/lib/screens/hosteller/widgets/raise_card.dart
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              complaint?['title'] ?? 'No Title',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleLarge!
+                                  .copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                statusBadge(
+                                  toUpperCamelCase(
+                                    complaint?['status'] ?? 'Unknown',
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 4),
-                          Row(
-                            children: [
-                              statusBadge(
-                                toUpperCamelCase(
-                                  complaint?['status'] ?? 'Unknown',
+                                priorityBadge(
+                                  toUpperCamelCase(
+                                    complaint?['priority'] ?? 'Unknown',
+                                  ),
                                 ),
-                              ),
-                              SizedBox(width: 6),
-                              priorityBadge(
-                                toUpperCamelCase(
-                                  complaint?['priority'] ?? 'Unknown',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
