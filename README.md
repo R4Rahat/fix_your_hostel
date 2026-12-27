@@ -1,103 +1,122 @@
-# FIX YOUR HOSTEL
-An app for hostellers to list their issues and complains related to hostel facilities and make it easier to get it fixed
-## How It Works
-Here Hostellers registers in the app and waits for admin approval, once its approved he can submit his Personal Room Complaint and Hostel Complaints publically or privately with Image.<br><br>Hosteller can upvote or downvote in the existing public hostel complaints of his own hostel regarding the issue to increase its priority  
-Admins can track the hostel complaints resolutions in his home page and can see the high priority complaints, Approve hostellers, Filter complaints with Hostel Block, priority, visiblity. After checking the hostel complaint details he can send admin remarks and update progress.<br><br>It simplifies the commmunication between hostellers and authorities with real time updates, voting system, complaint tracking.
-## Features - 
-#### Hosteller -
-- Raise complaints (room / public)
-- Upvote / downvote complaints
-- Track complaint status
-- View updates & remarks
-#### Admin -
-- View all complaints
-- Filter by block / status / visibility
-- Update progress (Pending / In Progress / Resolved)
-- Add remarks
-## Tech Stack 
-- Frontend : Flutter
-- Backend : Node.js, express.js
-- Database : MongoDB
-- Other tools : Cloudinary
-## Screenshots 
- - Admin
-<br>[Admin Dashboard](screenshots/admin_home.jpeg)<br>
-[Admin Complaint](screenshots/admin_complaint.jpeg)<br>
-[Admin Private Complaint Details](screenshots/admin_private_complaints_details.jpeg)<br>
-[Admin Public Complaint Details](screenshots/admin_public_complaints_details.jpeg)<br>
-[Admin Approval](screenshots/admin_approval.jpeg)<br>
- - Hosteller
-<br>[Hosteller Dashboard](screenshots/hosteller_home.jpeg)<br>
-[Hosteller Add Issue](screenshots/hosteller_add_issue.jpeg)<br>
-[Hosteller Waiting](screenshots/hosteller_waiting.jpeg)<br>
-[Hosteller Account](screenshots/hosteller_account.jpeg)<br>
+# Fix Your Hostel
 
-## Installation
-Follow these steps to run the project locally
-### Prerequisites 
+An app for hostellers to report room and hostel problems, and for admins to get them fixed.
+
+## How it works
+
+1. A hosteller registers and waits for admin approval.
+2. After approval, they raise a room issue (always private) or a hostel complaint (public or private).
+3. Hostellers upvote or downvote public complaints to show which ones matter most.
+4. The admin reviews complaints, updates their status and adds remarks.
+
+## Features
+
+**Hosteller**
+- Raise room issues and hostel complaints, with photos
+- See open public complaints from their hostel block
+- Upvote or downvote public complaints
+- Track status and read admin remarks
+
+**Admin**
+- Approve new hostellers
+- View complaints and filter by block, status or visibility
+- Sort by most recent, highest votes or oldest
+- Update status (Pending, In Progress, Resolved) and add remarks
+- See vote counts and call the person who raised a complaint
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Mobile app (`client/`) | Flutter |
+| Server (`server/`) | Node.js, Express, JWT |
+| Web client (`client-web/`) | Next.js |
+| Database | MongoDB Atlas |
+| Image storage | Cloudinary |
+| Hosting | Railway |
+
+## Screenshots
+
+### Admin
+<p>
+  <img src="screenshots/admin_home.jpeg" width="200" alt="Admin dashboard">
+  <img src="screenshots/admin_complaint.jpeg" width="200" alt="Admin complaints">
+  <img src="screenshots/admin_private_complaint_details.jpeg" width="200" alt="Private complaint">
+  <img src="screenshots/admin_public_complaint_details.jpeg" width="200" alt="Public complaint">
+  <img src="screenshots/admin_approval.jpeg" width="200" alt="Approvals">
+</p>
+
+### Hosteller
+<p>
+  <img src="screenshots/hosteller_home.jpeg" width="200" alt="Home">
+  <img src="screenshots/hosteller_add_issue.jpeg" width="200" alt="Add issue">
+  <img src="screenshots/hosteller_waiting.jpeg" width="200" alt="Waiting for approval">
+  <img src="screenshots/hosteller_add_complaints.jpeg" width="200" alt="Add issue">
+  <img src="screenshots/hosteller_account.jpeg" width="200" alt="Account">
+</p>
+
+## Run it locally
+
+### You need
 - Node.js
 - Flutter SDK
-- MongoDB 
-- ADB (Android Debug Bridge)
-- VS Code / Android Studio
-### Step 1 : Enable USB Debugging
-- Enable USB Debugging from Developer options
-- Connect your device with your laptop (using USB or type C)
-- Allow USB Debugging Pop up
-### Step 2 : ADB setup
-check for adb devices in command prompt
+- A MongoDB database (local or Atlas)
+- A Cloudinary account
+- An Android phone with USB debugging, or an emulator
+
+### 1. Server
+
+Create `server/.env`:
+
 ```
-adb devices
-```
-if your devices appears then paste this line in command prompt 
-```
-adb reverse tcp:5000 tcp:5000
-```
-check for connection
-```
-adb reverse --list
-```
-### Step 3 : Backend Setup
-- Open Server folder in integrated terminal
-```
-cd ./src/
-npm start
-```
-- create .env folder inside /server
-```
-PORT=5000
-MONGODB_URL=YOUR_MONGODB_URL
-JWT_SECRET=YOUR_JWT_SECRET
-```
-- Install **POSTMAN**
-- create a new post request
-- Use endpoint
-```
-http://localhost:5000/api/auth/register
-```
-- Send Request with Request Body to add Admin manually
-```
-name : "Admin"
-email : "admin@hostel.com"
-password : "admin123"
-role : "admin"
-hostelBlock : null
-roomNumber : null
-isActive : true
-isApproved : "true"
-```
-### Step 4 : Cloudinary Setup (For images)
- - Create **Cloudinary** Account
- - Copy your **Cloud name, API Key, API secret**
-Update **.env** inside **/server**
-```
+PORT=8000
+MONGODB_URL=your_mongodb_url
+JWT_SECRET=a_long_random_string
+ADMIN_PASSWORD=a_strong_password
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
-### Step 5 : Flutter App Setup 
+
+Then:
+
+```bash
+cd server
+npm install
+npm run dev
 ```
+
+On first start, an admin account is created with the email `admin@hostel.com` and your `ADMIN_PASSWORD`.
+
+### 2. App
+
+The app points to the hosted server. To use your local one, change `client/lib/core/network/api_config.dart`:
+
+```dart
+const apiUrl = 'http://localhost:8000/api';
+```
+
+For a phone connected by USB, forward the port:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+
+Then:
+
+```bash
 cd client
 flutter pub get
+flutter run
 ```
-- Click on **Run without Debugging** from the top menu bar
+
+### 3. Build the APK
+
+Set `apiUrl` to your hosted server, then:
+
+```bash
+cd client
+flutter build apk --release
+```
+
+The APK is created at `client/build/app/outputs/flutter-apk/app-release.apk`.
