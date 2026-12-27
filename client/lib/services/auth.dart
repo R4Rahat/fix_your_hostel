@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:client/util/token_storage.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:client/core/network/api_config.dart';
 class Auth {
-  static const String baseUrl = 'http://localhost:8000/api/auth';
+  static const String baseUrl = '$apiUrl/auth';
   static Future<Map<String, dynamic>> register(
     Map<String, dynamic> userData,
   ) async {

@@ -2,11 +2,12 @@ import 'package:client/util/token_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:client/core/network/api_config.dart';
 
 class Votes {
   Votes({required this.complaintId});
   final String complaintId;
-  String get baseUrl => 'http://localhost:8000/api/issue/$complaintId';
+  String get baseUrl => '$apiUrl/issue/$complaintId';
   Future<Map<String, dynamic>> upVote() async {
     final token = await TokenStorage.get();
     var url = Uri.parse('$baseUrl/upvotes');

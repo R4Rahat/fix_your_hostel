@@ -46,18 +46,6 @@ class _AdminControlHubState extends State<AdminControlHub> {
     }
   }
 
-  void _insertQuickTag(String text) {
-    final current = widget.remarksController.text.trim();
-    if (current.isEmpty) {
-      widget.remarksController.text = text;
-    } else {
-      widget.remarksController.text = '$current. $text';
-    }
-    widget.remarksController.selection = TextSelection.fromPosition(
-      TextPosition(offset: widget.remarksController.text.length),
-    );
-  }
-
   String _formatStatusLabel(String raw) {
     switch (raw.toLowerCase().trim()) {
       case 'in-progress':
@@ -321,31 +309,6 @@ class _AdminControlHubState extends State<AdminControlHub> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildTag(String label, String insertText) {
-    return InkWell(
-      onTap: () => _insertQuickTag(insertText),
-      borderRadius: BorderRadius.circular(9999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(9999),
-          border: Border.all(
-            color: AppColors.outlineVariant.withValues(alpha: 0.25),
-          ),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: AppColors.onSurfaceVariant,
-          ),
-        ),
       ),
     );
   }

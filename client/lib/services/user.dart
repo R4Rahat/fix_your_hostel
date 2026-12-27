@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'package:client/util/token_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:client/core/network/api_config.dart';
 
 class UserApi {
-  static const String baseUrl = "http://localhost:8000/api/users";
+  static const String baseUrl = "$apiUrl/users";
   Future<Map<String, dynamic>> getAllUsers() async {
     final token = await TokenStorage.get();
     var url = Uri.parse('$baseUrl/users');

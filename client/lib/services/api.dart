@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:client/util/token_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dio/dio.dart';
-
+import 'package:client/core/network/api_config.dart';
 class Api {
-  static const String baseUrl = 'http://localhost:8000/api/issue';
+  static const String baseUrl = '$apiUrl/issue';
 
   static Future addComplaint(Map<String, dynamic> complaintData) async {
     try {
