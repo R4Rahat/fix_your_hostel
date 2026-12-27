@@ -4,6 +4,8 @@ import 'package:client/util/user_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:client/util/token_storage.dart';
+import 'package:client/screens/hosteller/edit_profile.dart';
+import 'package:client/screens/hosteller/change_password.dart';
 
 class AdminAccount extends StatefulWidget {
   const AdminAccount({super.key});
@@ -164,6 +166,15 @@ class _AdminAccountState extends State<AdminAccount> {
                       child: Column(
                         children: [
                           ListTile(
+                            onTap: () async {
+                              if (user == null) return;
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => EditProfile(user: user!),
+                                ),
+                              );
+                              loadUser(); // show the new values
+                            },
                             leading: const Icon(
                               Icons.person_outline,
                               color: AppColors.primary,
@@ -188,6 +199,11 @@ class _AdminAccountState extends State<AdminAccount> {
                             ),
                           ),
                           ListTile(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const ChangePassword(),
+                              ),
+                            ),
                             leading: const Icon(
                               Icons.lock_outline,
                               color: AppColors.primary,

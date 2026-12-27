@@ -4,6 +4,9 @@ import 'package:client/util/user_storage.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:client/util/token_storage.dart';
+import 'package:client/screens/hosteller/edit_profile.dart';
+import 'package:client/screens/hosteller/change_password.dart';
+
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -20,7 +23,6 @@ class _AccountScreenState extends State<AccountScreen> {
     loadUser();
   }
 
-
   Future<void> _logout() async {
     await TokenStorage.clear();
     await UserStorage.clear();
@@ -30,7 +32,6 @@ class _AccountScreenState extends State<AccountScreen> {
       (route) => false,
     );
   }
-
 
   Future<void> loadUser() async {
     final userData = await UserStorage.getUser();
@@ -177,6 +178,15 @@ class _AccountScreenState extends State<AccountScreen> {
                 child: Column(
                   children: [
                     ListTile(
+                      onTap: () async {
+                        if (user == null) return;
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EditProfile(user: user!),
+                          ),
+                        );
+                        loadUser();
+                      },
                       leading: const Icon(
                         Icons.person_outline,
                         color: AppColors.primary,
@@ -199,6 +209,11 @@ class _AccountScreenState extends State<AccountScreen> {
                       color: AppColors.outlineVariant.withValues(alpha: 0.3),
                     ),
                     ListTile(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ChangePassword(),
+                        ),
+                      ),
                       leading: const Icon(
                         Icons.lock_outline,
                         color: AppColors.primary,
