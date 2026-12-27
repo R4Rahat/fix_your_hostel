@@ -42,6 +42,7 @@ An app for hostellers to report room and hostel problems, and for admins to get 
   <img src="screenshots/admin_home.jpeg" width="200" alt="Admin dashboard">
   <img src="screenshots/admin_complaint.jpeg" width="200" alt="Admin complaints">
   <img src="screenshots/admin_private_complaint_details.jpeg" width="200" alt="Private complaint">
+  <br>
   <img src="screenshots/admin_public_complaint_details.jpeg" width="200" alt="Public complaint">
   <img src="screenshots/admin_approval.jpeg" width="200" alt="Approvals">
 </p>
