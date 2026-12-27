@@ -1,4 +1,5 @@
 import User from "../models/users.models.js"
+import bcrypt from "bcryptjs";
 
 export const approveUser = async (req, res) => {
     try {
@@ -93,3 +94,56 @@ export const deleteUser = async (req, res)=>{
     })
   }
 }
+export const updateProfile = async (req, res) => {
+  try {
+    // only these fields, so nobody can change their role or approval
+    const updates = {};
+    for (const key of ["name", "phone", "roomNumber", "hostelBlock"]) {
+      const value = req.body?.[key];
+      if (typeof value === "string" && value.trim()) updates[key] = value.trim();
+    }
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: "Nothing to update" });
+    }
+
+    // req.user.id comes from the token, so users can only edit themselves
+    const user = await User.findByIdAndUpdate(req.user.id, updates, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const { _id, name, email, role, rollNo, phone, roomNumber, hostelBlock, isApproved } = user;
+    res.status(200).json({
+      message: "Profile updated",
+      user: { id: _id, name, email, role, rollNo, phone, roomNumber, hostelBlock, isApproved },
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body ?? {};
+    if (!currentPassword || !newPassword || newPassword.length < 6) {
+      return res.status(400).json({ message: "New password needs at least 6 characters" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Current password is wrong" });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    res.status(200).json({ message: "Password changed" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
