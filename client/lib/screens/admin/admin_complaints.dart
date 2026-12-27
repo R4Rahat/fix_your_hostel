@@ -42,15 +42,11 @@ class _AdminComplaintState extends State<AdminComplaint> {
         )
         .toList();
 
-    const rank = {'high': 0, 'medium': 1, 'low': 2};
     int votes(c) => (c['upvotes'] as List?)?.length ?? 0;
     DateTime date(c) => DateTime.parse(c['createdAt']);
 
     list.sort(
       (a, b) => switch (selectedSort) {
-        'priority' => (rank[a['priority']] ?? 1).compareTo(
-          rank[b['priority']] ?? 1,
-        ),
         'votes' => votes(b).compareTo(votes(a)),
         'oldest' => date(a).compareTo(date(b)),
         _ => date(b).compareTo(date(a)),
@@ -261,7 +257,7 @@ class _AdminComplaintState extends State<AdminComplaint> {
         sectionLabel('SORT BY'),
         const SizedBox(height: 10),
         chipRow(
-          ['recent', 'priority', 'votes', 'oldest'],
+          ['recent', 'votes', 'oldest'],
           selectedSort,
           (v) => {
             'recent': 'Most Recent',
