@@ -42,14 +42,18 @@ class PrivateComplaintView extends StatelessWidget {
 
   IconData _getCategoryIcon(String? category) {
     final cat = (category ?? '').toLowerCase();
-    if (cat.contains('furniture') || cat.contains('carpenter'))
+    if (cat.contains('furniture') || cat.contains('carpenter')) {
       return Icons.chair_outlined;
-    if (cat.contains('water') || cat.contains('plumb'))
+    }
+    if (cat.contains('water') || cat.contains('plumb')) {
       return Icons.water_drop_outlined;
-    if (cat.contains('elect') || cat.contains('light'))
+    }
+    if (cat.contains('elect') || cat.contains('light')) {
       return Icons.flash_on_outlined;
-    if (cat.contains('wifi') || cat.contains('internet'))
+    }
+    if (cat.contains('wifi') || cat.contains('internet')) {
       return Icons.wifi_outlined;
+    }
     return Icons.domain;
   }
 

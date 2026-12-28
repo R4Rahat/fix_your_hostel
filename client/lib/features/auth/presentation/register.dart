@@ -168,7 +168,7 @@ class _RegisterState extends ConsumerState<Register> {
           ),
         );
 
-        if (!mounted) return;
+        if (!context.mounted) return;
         if (shouldExit == true) {
           Navigator.pop(context);
         }
