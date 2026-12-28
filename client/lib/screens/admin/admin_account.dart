@@ -1,4 +1,4 @@
-import 'package:client/screens/register.dart';
+import 'package:client/features/auth/presentation/register.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/core/storage/user_storage.dart';
 import 'package:google_fonts/google_fonts.dart';

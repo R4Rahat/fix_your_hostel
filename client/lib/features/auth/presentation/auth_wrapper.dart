@@ -1,6 +1,6 @@
 import 'package:client/screens/admin/tabs.dart';
 import 'package:client/screens/hosteller/hosteller_tabs.dart';
-import 'package:client/screens/register.dart';
+import 'package:client/features/auth/presentation/register.dart';
 import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 

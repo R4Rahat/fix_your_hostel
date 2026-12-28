@@ -1,21 +1,20 @@
 import 'package:client/screens/admin/tabs.dart';
 import 'package:client/screens/hosteller/hosteller_tabs.dart';
-import 'package:client/screens/hosteller/wait.dart';
+import 'package:client/features/auth/presentation/wait.dart';
 import 'package:client/services/auth.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:client/core/storage/token_storage.dart';
-import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client/features/auth/data/auth_repository.dart';
 
-class Register extends StatefulWidget {
+class Register extends ConsumerStatefulWidget {
   const Register({super.key});
-
   @override
-  State<Register> createState() => _RegisterState();
+  ConsumerState<Register> createState() => _RegisterState();
 }
 
-class _RegisterState extends State<Register> {
+class _RegisterState extends ConsumerState<Register> {
   final _form = GlobalKey<FormState>();
 
   final TextEditingController emailController = TextEditingController();
@@ -55,51 +54,32 @@ class _RegisterState extends State<Register> {
 
     try {
       if (isLogin) {
-        final credentials = {
-          'email': emailController.text.trim(),
-          'password': passController.text.trim(),
-        };
-
-        final response = await Auth.login(credentials);
-
-        if (!mounted) return;
-
-        if (response.isNotEmpty) {
-          if (response['message'] == "Login successfull") {
-            await TokenStorage.save(response["token"]);
-            await UserStorage.saveUser(response["user"]);
-            if (!mounted) return;
-
-            if (response["user"]?["role"] == "admin") {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (ctx) => const Tabs()),
-              );
-            } else {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (ctx) => const HostellerTabs()),
-              );
-            }
-            return;
-          }
-
-          if (response['message'] == "You are not approved yet") {
+        try {
+          final user = await ref
+              .read(authRepositoryProvider)
+              .login(emailController.text.trim(), passController.text.trim());
+          if (!mounted) return;
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  user.isAdmin ? const Tabs() : const HostellerTabs(),
+            ),
+          );
+        } on AuthException catch (e) {
+          if (!mounted) return;
+          if (e.notApproved) {
             Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (ctx) => const Wait()),
+              MaterialPageRoute(builder: (_) => const Wait()),
               (route) => false,
             );
-            return;
+          } else {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(e.message)));
           }
         }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Login failed. Please check your credentials.'),
-            backgroundColor: AppColors.errorContainer,
-          ),
-        );
       } else {
         final userCredentials = {
           'name': nameController.text.trim(),
