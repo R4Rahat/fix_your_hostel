@@ -32,6 +32,35 @@ class AuthRepository {
       );
     }
   }
+
+  Future<void> register(
+    String name,
+    String email,
+    String phone,
+    String password,
+    String rollNo,
+    String block,
+    String roomNo,
+  ) async {
+    try {
+      await _dio.post(
+        '/auth/register',
+        data: {
+          'name': name,
+          'email':email,
+          'phone':phone,
+          'password': password,
+          'rollNo': rollNo,
+          'hostelBlock': block,
+          'roomNumber': roomNo,
+        },
+      );
+    } on DioException catch (e) {
+      throw AuthException(
+        e.response?.data?['message'] ?? 'Could not reach the server',
+      );
+    }
+  }
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(

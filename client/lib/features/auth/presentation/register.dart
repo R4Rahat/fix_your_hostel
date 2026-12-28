@@ -1,7 +1,6 @@
 import 'package:client/screens/admin/tabs.dart';
 import 'package:client/screens/hosteller/hosteller_tabs.dart';
 import 'package:client/features/auth/presentation/wait.dart';
-import 'package:client/services/auth.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -81,34 +80,32 @@ class _RegisterState extends ConsumerState<Register> {
           }
         }
       } else {
-        final userCredentials = {
-          'name': nameController.text.trim(),
-          'email': emailController.text.trim(),
-          'password': passController.text.trim(),
-          'hostelBlock': hostelBlockController.text.trim(),
-          'roomNumber': roomNoController.text.trim(),
-          'rollNo': rollNoController.text.trim(),
-          'phone': phoneController.text.trim(),
-        };
-
-        final response = await Auth.register(userCredentials);
-
-        if (!mounted) return;
-
-        if (response.isNotEmpty) {
+        try {
+          await ref
+              .read(authRepositoryProvider)
+              .register(
+                nameController.text.trim(),
+                emailController.text.trim(),
+                phoneController.text.trim(),
+                passController.text.trim(),
+                rollNoController.text.trim(),
+                hostelBlockController.text.trim(),
+                roomNoController.text.trim(),
+              );
           if (!mounted) return;
-          Navigator.of(
+          Navigator.push(
             context,
-          ).push(MaterialPageRoute(builder: (ctx) => const Wait()));
-          return;
+            MaterialPageRoute(builder: (_) => const Wait()),
+          );
+        } on AuthException catch (e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.message), // the server's own message
+              backgroundColor: AppColors.errorContainer,
+            ),
+          );
         }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration failed. Please try again.'),
-            backgroundColor: AppColors.errorContainer,
-          ),
-        );
       }
     } finally {
       if (mounted) {
