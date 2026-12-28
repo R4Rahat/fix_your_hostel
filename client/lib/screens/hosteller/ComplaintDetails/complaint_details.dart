@@ -5,7 +5,7 @@ import 'package:client/screens/hosteller/ComplaintDetails/components/public_comp
 import 'package:client/services/api.dart';
 import 'package:client/services/votes.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:client/util/user_storage.dart';
+import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 

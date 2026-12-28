@@ -1,4 +1,4 @@
-import 'package:client/util/token_storage.dart';
+import 'package:client/core/storage/token_storage.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter/foundation.dart';

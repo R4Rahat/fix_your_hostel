@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:client/util/token_storage.dart';
+import 'package:client/core/storage/token_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:client/core/network/api_config.dart';
 class Auth {

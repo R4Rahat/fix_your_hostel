@@ -8,7 +8,7 @@ import 'package:client/screens/hosteller/widgets/issue_button.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
 import 'package:client/screens/hosteller/widgets/raise_card.dart';
 import 'package:client/services/api.dart';
-import 'package:client/util/user_storage.dart';
+import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Home extends StatefulWidget {

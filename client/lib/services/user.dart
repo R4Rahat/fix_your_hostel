@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'package:client/util/token_storage.dart';
+import 'package:client/core/storage/token_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:client/core/network/api_config.dart';
-import 'package:client/util/user_storage.dart';
+import 'package:client/core/storage/user_storage.dart';
 
 class UserApi {
   static const String baseUrl = "$apiUrl/users";

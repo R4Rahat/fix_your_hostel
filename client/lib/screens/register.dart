@@ -3,8 +3,8 @@ import 'package:client/screens/hosteller/hosteller_tabs.dart';
 import 'package:client/screens/hosteller/wait.dart';
 import 'package:client/services/auth.dart';
 import 'package:client/theme/app_colors.dart';
-import 'package:client/util/token_storage.dart';
-import 'package:client/util/user_storage.dart';
+import 'package:client/core/storage/token_storage.dart';
+import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 

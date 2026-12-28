@@ -6,7 +6,7 @@ import 'package:client/screens/hosteller/widgets/raise_card.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:client/util/user_storage.dart';
+import 'package:client/core/storage/user_storage.dart';
 import 'package:client/services/api.dart';
 
 class MyIssues extends StatefulWidget {

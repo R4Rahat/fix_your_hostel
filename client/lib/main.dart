@@ -1,7 +1,7 @@
 // import 'package:client/screens/home.dart';
 import 'package:client/screens/auth_wrapper.dart';
 import 'package:client/theme/app_theme.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 //seed colors
@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 // );
 
 void main() {
-  runApp(MyApp());
+  runApp(const ProviderScope(child : MyApp()) );
 }
 
 class MyApp extends StatelessWidget {
