@@ -48,6 +48,7 @@ class Complaint {
     required this.adminRemarks,
     required this.reporter,
     this.createdAt,
+    this.raw = const{},
   });
 
   final String id;
@@ -62,6 +63,7 @@ class Complaint {
   final String adminRemarks;
   final Reporter reporter;
   final DateTime? createdAt;
+  final Map<String, dynamic> raw;
 
   bool get isPrivate => type == 'private';
 
@@ -79,6 +81,7 @@ class Complaint {
       adminRemarks: json['adminRemarks']?.toString() ?? '',
       reporter: Reporter.fromJson(json['createdBy']),
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      raw:json,
     );
   }
 }
