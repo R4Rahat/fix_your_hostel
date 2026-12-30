@@ -2,19 +2,20 @@ import 'package:client/screens/admin/admin_complaints.dart';
 import 'package:client/screens/admin/approval.dart';
 import 'package:client/screens/admin/components/home_components.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
-import 'package:client/services/api.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/core/storage/user_storage.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:client/features/complaints/data/complaint_repository.dart';
 
-class AdminHome extends StatefulWidget {
+class AdminHome extends ConsumerStatefulWidget {
   const AdminHome({super.key});
 
   @override
-  State<AdminHome> createState() => _AdminHomeState();
+  ConsumerState<AdminHome> createState() => _AdminHomeState();
 }
 
-class _AdminHomeState extends State<AdminHome> {
+class _AdminHomeState extends ConsumerState<AdminHome> {
   Map<String, dynamic>? admin;
   bool isAdminLoading = true;
   bool isComplaintsLoading = true;
@@ -57,12 +58,20 @@ class _AdminHomeState extends State<AdminHome> {
   }
 
   void fetchComplaints() async {
-    Api api = Api();
-    var data = await api.getComplaints();
-    setState(() {
-      _complaints = data;
-      isComplaintsLoading = false;
-    });
+    try {
+      final data = await ref.read(complaintRepositoryProvider).getComplaints();
+      if (!mounted) return;
+      setState(() {
+        _complaints = data.map((c) => c.raw).toList();
+        isComplaintsLoading = false;
+      });
+    } on ComplaintException catch (e) {
+      if (!mounted) return;
+      setState(() => isComplaintsLoading = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    }
   }
 
   @override

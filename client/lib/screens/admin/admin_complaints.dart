@@ -1,24 +1,22 @@
 import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/admin/widget/issue_card.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client/features/complaints/data/complaint_repository.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:client/services/api.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class AdminComplaint extends StatefulWidget {
+class AdminComplaint extends ConsumerStatefulWidget {
   const AdminComplaint({super.key, this.initialStatus = 'all'});
 
-  /// Pre-selects a status chip when the page opens.
-  /// Accepts: 'all' | 'pending' | 'in-progress' | 'resolved'
   final String initialStatus;
 
   @override
-  State<AdminComplaint> createState() => _AdminComplaintState();
+  ConsumerState<AdminComplaint> createState() => _AdminComplaintState();
 }
 
-class _AdminComplaintState extends State<AdminComplaint> {
+class _AdminComplaintState extends ConsumerState<AdminComplaint> {
   bool isComplaintsLoading = true;
   bool hasUpdated = false;
   List<dynamic> _complaints = [];
@@ -55,24 +53,36 @@ class _AdminComplaintState extends State<AdminComplaint> {
     return list;
   }
 
+  void fetchComplaints() async {
+    setState(() {
+      isComplaintsLoading = true;
+    });
+    try {
+      final data = await ref
+          .read(complaintRepositoryProvider)
+          .getComplaints(
+            type: selectedVisibility == 'all' ? null : selectedVisibility,
+            status: selectedStatus == 'all' ? null : selectedStatus,
+          );
+      if (!mounted) return;
+      setState(() {
+        _complaints = data.map((c) => c.raw).toList();
+        isComplaintsLoading = false;
+      });
+    } on ComplaintException catch (e) {
+      if (!mounted) return;
+      setState(() => isComplaintsLoading = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     selectedStatus = widget.initialStatus;
     fetchComplaints();
-  }
-
-  void fetchComplaints() async {
-    setState(() => isComplaintsLoading = true);
-    Api api = Api();
-    var data = await api.getComplaints(
-      type: selectedVisibility == 'all' ? null : selectedVisibility,
-      status: selectedStatus == 'all' ? null : selectedStatus,
-    );
-    setState(() {
-      _complaints = data;
-      isComplaintsLoading = false;
-    });
   }
 
   void toComplaintDetails(Map<String, dynamic> complaint) async {

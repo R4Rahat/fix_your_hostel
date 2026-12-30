@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:client/screens/hosteller/ComplaintDetails/components/complaint_app_bar.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/private_complaint_view.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/public_complaint_view.dart';
-import 'package:client/services/votes.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/core/storage/user_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -107,6 +106,30 @@ class _ComplaintDetailsState extends ConsumerState<ComplaintDetails> {
     checkVoteStatus();
   }
 
+  Future<void> _vote(bool isUpvote) async {
+  setState(() => isLoading = true);
+  try {
+    final counts = await _repo.vote(widget.complaint['_id'], isUpvote: isUpvote);
+    if (!mounted) return;
+    setState(() {
+      if (isUpvote) {
+        isUpvoted = !isUpvoted;
+        if (isUpvoted) isDownvoted = false;
+      } else {
+        isDownvoted = !isDownvoted;
+        if (isDownvoted) isUpvoted = false;
+      }
+      upvoteCount = counts.upvotes;
+      downvoteCount = counts.downvotes;
+      hasUpdated = true;
+    });
+  } on ComplaintException catch (e) {
+    if (mounted) _showMessage(e.message);
+  } finally {
+    if (mounted) setState(() => isLoading = false);
+  }
+}
+
   void checkVoteStatus() {
     final List<dynamic> upVotes =
         widget.complaint['upvotes'] as List<dynamic>? ?? [];
@@ -120,116 +143,6 @@ class _ComplaintDetailsState extends ConsumerState<ComplaintDetails> {
       downvoteCount = downVotes.length;
       isCheckVotesLoading = false;
     });
-  }
-
-  Future<void> handleUpVote() async {
-    Votes vote = Votes(complaintId: widget.complaint['_id']);
-    setState(() {
-      isLoading = true;
-    });
-    final response = await vote.upVote();
-    setState(() {
-      isLoading = false;
-    });
-    if (!mounted) return;
-    if (response['message'] == "Vote updated") {
-      setState(() {
-        votes = response;
-        isUpvoted = !isUpvoted;
-        if (isUpvoted) {
-          isDownvoted = false;
-        }
-        if (response['upvotes'] != null) {
-          upvoteCount = response['upvotes'] is int
-              ? response['upvotes']
-              : int.tryParse(response['upvotes'].toString()) ?? upvoteCount;
-        }
-        if (response['downvotes'] != null) {
-          downvoteCount = response['downvotes'] is int
-              ? response['downvotes']
-              : int.tryParse(response['downvotes'].toString()) ?? downvoteCount;
-        }
-        hasUpdated = true;
-      });
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isUpvoted ? 'Upvote registered' : 'Upvote removed',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? 'Error occurred voting',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
-  }
-
-  Future<void> handleDownVote() async {
-    Votes vote = Votes(complaintId: widget.complaint['_id']);
-    setState(() {
-      isLoading = true;
-    });
-    final response = await vote.downVote();
-    setState(() {
-      isLoading = false;
-    });
-    if (!mounted) return;
-    if (response['message'] == "Vote updated") {
-      setState(() {
-        votes = response;
-        isDownvoted = !isDownvoted;
-        if (isDownvoted) {
-          isUpvoted = false;
-        }
-        if (response['upvotes'] != null) {
-          upvoteCount = response['upvotes'] is int
-              ? response['upvotes']
-              : int.tryParse(response['upvotes'].toString()) ?? upvoteCount;
-        }
-        if (response['downvotes'] != null) {
-          downvoteCount = response['downvotes'] is int
-              ? response['downvotes']
-              : int.tryParse(response['downvotes'].toString()) ?? downvoteCount;
-        }
-        hasUpdated = true;
-      });
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isDownvoted ? 'Downvote registered' : 'Downvote removed',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? 'Error occurred voting',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
   }
 
   String toUpperCamelCase(String text) {
@@ -301,8 +214,8 @@ class _ComplaintDetailsState extends ConsumerState<ComplaintDetails> {
                     downvoteCount: downvoteCount,
                     isVotingLoading: isLoading,
                     remarksController: _remarksController,
-                    onUpVote: handleUpVote,
-                    onDownVote: handleDownVote,
+                    onUpVote: ()=> _vote(true),
+                    onDownVote: ()=>_vote(false),
                     onStatusChanged: _changeStatus,
                     onPostRemark: () => patchRemarks(
                       _remarksController.text,
