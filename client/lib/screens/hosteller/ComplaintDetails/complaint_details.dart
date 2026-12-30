@@ -239,8 +239,9 @@ class _ComplaintDetailsState extends ConsumerState<ComplaintDetails> {
             ? Builder(
                 builder: (context) {
                   // On wide layout the action buttons are in the sidebar — no dock needed
-                  if (MediaQuery.sizeOf(context).width >= 680)
+                  if (MediaQuery.sizeOf(context).width >= 680) {
                     return const SizedBox.shrink();
+                  }
                   return Container(
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(alpha: 0.95),

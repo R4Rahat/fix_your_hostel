@@ -37,8 +37,7 @@ class _MyIssuesState extends ConsumerState<MyIssues> {
     setState(() {
       user = userData;
       isUserLoading = false;
-    });
-    print("user data loged :${userData.toString()}");
+    });b 
   }
 
   List<Complaint> _myComplaints(List<Complaint> all) => all

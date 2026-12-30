@@ -2,29 +2,23 @@ import 'package:client/core/constants/breakpoints.dart';
 import 'package:client/screens/admin/approval_components/approval_components.dart';
 import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
-import 'package:client/services/user.dart';
+import 'package:client/features/approvals/data/approval_repository.dart';
+import 'package:client/features/approvals/domain/pending_user.dart';
+import 'package:client/features/approvals/presentation/pending_user_provider.dart';
 import 'package:client/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class Approval extends StatefulWidget {
+class Approval extends ConsumerStatefulWidget {
   const Approval({super.key});
 
   @override
-  State<Approval> createState() => _ApprovalState();
+  ConsumerState<Approval> createState() => _ApprovalState();
 }
 
-class _ApprovalState extends State<Approval> {
-  bool isUserLoading = true;
-  List<Map<String, dynamic>> users = [];
-
+class _ApprovalState extends ConsumerState<Approval> {
   final TextEditingController _searchController = TextEditingController();
   String _selectedFilter = 'All';
-
-  @override
-  void initState() {
-    super.initState();
-    fetchUsers();
-  }
 
   @override
   void dispose() {
@@ -32,148 +26,88 @@ class _ApprovalState extends State<Approval> {
     super.dispose();
   }
 
-  void fetchUsers() async {
-    UserApi api = UserApi();
-    final response = await api.getAllUsers();
-
-    if (!mounted) return;
-
-    if (response.isNotEmpty &&
-        (response['success'] == true || response['success'] == "true")) {
-      setState(() {
-        users = List<Map<String, dynamic>>.from(
-          response['data'],
-        ).where((user) => user['isApproved'] == false).toList();
-        isUserLoading = false;
-      });
-    } else {
-      setState(() {
-        isUserLoading = false;
-      });
+  Future<void> _refresh() async {
+    try {
+      ref.invalidate(pendingUsersProvider);
+      await ref.read(pendingUsersProvider.future);
+    } catch (_) {
+      // The error is shown on screen by "when" in build.
     }
   }
 
-  void approveUser(String id) async {
-    UserApi api = UserApi();
-    final response = await api.approveUser(id);
-
-    if (!mounted) return;
-
-    if (response.isNotEmpty &&
-        (response['success'] == true || response['success'] == "true")) {
+  // Approve and reject share the same steps, so they use one function.
+  Future<void> _act(Future<void> Function() action, String success) async {
+    try {
+      await action();
+      if (!mounted) return;
+      ref.invalidate(pendingUsersProvider); // fetch the new list
       showDialog(
         context: context,
-        builder: (context) {
-          return DialogBox(
-            message: "User has been approved successfully!!",
-            onTap: () {
-              Navigator.pop(context);
-              isUserLoading = true;
-              fetchUsers();
-            },
-          );
-        },
+        builder: (context) => DialogBox(
+          message: success,
+          onTap: () => Navigator.pop(context),
+        ),
       );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error occurred: ${response['message']}')),
-      );
+    } on ApprovalException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
-  void deleteUser(String id) async {
-    UserApi api = UserApi();
-    final response = await api.deleteUser(id);
-    if (!mounted) return;
-    if (response.isNotEmpty &&
-        (response['success'] == true || response['success'] == "true")) {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return DialogBox(
-            message: "User has been deleted successfully!!",
-            onTap: () {
-              Navigator.pop(context);
-              isUserLoading = true;
-              fetchUsers();
-            },
-          );
-        },
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error occurred: ${response['message']}')),
-      );
-    }
-  }
-
-  List<String> get _availableFilters {
+  List<String> _availableFilters(List<PendingUser> users) {
     final blocks = <String>{};
     for (final u in users) {
-      final block = u['hostelBlock']?.toString();
-      if (block != null && block.trim().isNotEmpty) {
-        blocks.add(block.trim());
-      }
+      final block = u.hostelBlock.trim();
+      if (block.isNotEmpty) blocks.add(block);
     }
     return ['All', ...blocks];
   }
 
-  Map<String, int> get _filterCounts {
+  Map<String, int> _filterCounts(List<PendingUser> users) {
     final counts = <String, int>{'All': users.length};
     for (final u in users) {
-      final block = u['hostelBlock']?.toString().trim();
-      if (block != null && block.isNotEmpty) {
-        counts[block] = (counts[block] ?? 0) + 1;
-      }
+      final block = u.hostelBlock.trim();
+      if (block.isNotEmpty) counts[block] = (counts[block] ?? 0) + 1;
     }
     return counts;
   }
 
-  List<Map<String, dynamic>> get _filteredUsers {
-    return users.where((student) {
-      final query = _searchController.text.trim().toLowerCase();
-      final name = student['name']?.toString().toLowerCase() ?? '';
-      final email = student['email']?.toString().toLowerCase() ?? '';
-      final roll = student['rollno']?.toString().toLowerCase() ?? '';
-      final block = student['hostelBlock']?.toString().toLowerCase() ?? '';
-      final room = student['roomNumber']?.toString().toLowerCase() ?? '';
-
+  List<PendingUser> _filteredUsers(List<PendingUser> users) {
+    final query = _searchController.text.trim().toLowerCase();
+    return users.where((u) {
       final matchesSearch =
           query.isEmpty ||
-          name.contains(query) ||
-          email.contains(query) ||
-          roll.contains(query) ||
-          block.contains(query) ||
-          room.contains(query);
-
-      if (!matchesSearch) return false;
-
-      if (_selectedFilter == 'All') return true;
-      final studentBlock = student['hostelBlock']?.toString().trim() ?? '';
-      return studentBlock == _selectedFilter;
+          [u.name, u.email, u.rollNo, u.hostelBlock, u.roomNumber].any(
+            (field) => field.toLowerCase().contains(query),
+          );
+      final matchesBlock =
+          _selectedFilter == 'All' || u.hostelBlock.trim() == _selectedFilter;
+      return matchesSearch && matchesBlock;
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final usersState = ref.watch(pendingUsersProvider);
+
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: ApprovalAppBar(
-        onRefresh: () {
-          setState(() {
-            isUserLoading = true;
-          });
-          fetchUsers();
-        },
-      ),
-      body: isUserLoading
-          ? const Center(child: ProgressIndicatoring())
-          : RefreshIndicator(
+      appBar: ApprovalAppBar(onRefresh: _refresh),
+      body: usersState.when(
+        loading: () => const Center(child: ProgressIndicatoring()),
+        error: (error, _) => Center(
+          child: Text(
+            error is ApprovalException ? error.message : 'Something went wrong',
+          ),
+        ),
+        data: (users) {
+          final visible = _filteredUsers(users);
+          return RefreshIndicator(
               color: AppColors.primary,
               backgroundColor: AppColors.surfaceContainer,
-              onRefresh: () async {
-                fetchUsers();
-              },
+              onRefresh: _refresh,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
@@ -204,8 +138,8 @@ class _ApprovalState extends State<Approval> {
                             setState(() {});
                           },
                           selectedFilter: _selectedFilter,
-                          availableFilters: _availableFilters,
-                          filterCounts: _filterCounts,
+                          availableFilters: _availableFilters(users),
+                          filterCounts: _filterCounts(users),
                           onFilterSelected: (filter) {
                             setState(() {
                               _selectedFilter = filter;
@@ -214,36 +148,34 @@ class _ApprovalState extends State<Approval> {
                         ),
                         const SizedBox(height: 16),
 
-                        // Student Cards Stack or Empty State
-                        if (_filteredUsers.isEmpty)
+                        if (visible.isEmpty)
                           ApprovalEmptyState(
                             isFiltered:
-                                users.isNotEmpty && _filteredUsers.isEmpty,
-                            onRefresh: () {
-                              setState(() {
-                                isUserLoading = true;
-                              });
-                              fetchUsers();
-                            },
+                                users.isNotEmpty,
+                            onRefresh: _refresh,
                           )
                         else
                           ListView.builder(
-                            itemCount: _filteredUsers.length,
+                            itemCount: visible.length,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemBuilder: (context, index) {
-                              final student = _filteredUsers[index];
+                              final student = visible[index];
                               return StudentApprovalCard(
-                                key: ValueKey(
-                                  student['_id'] ?? index.toString(),
+                                key: ValueKey(student.id),
+                                student: student.raw,
+                                onApprove: () => _act(
+                                  () => ref
+                                      .read(approvalRepositoryProvider)
+                                      .approve(student.id),
+                                  'User has been approved successfully!!',
                                 ),
-                                student: student,
-                                onApprove: () {
-                                  approveUser(student['_id']);
-                                },
-                                onReject: () {
-                                  deleteUser(student['_id']);
-                                },
+                                onReject: () => _act(
+                                  () => ref
+                                      .read(approvalRepositoryProvider)
+                                      .reject(student.id),
+                                  'User has been deleted successfully!!',
+                                ),
                               );
                             },
                           ),
@@ -253,7 +185,9 @@ class _ApprovalState extends State<Approval> {
                   ),
                 ),
               ),
-            ),
+            );
+        },
+      ),
     );
   }
 }
