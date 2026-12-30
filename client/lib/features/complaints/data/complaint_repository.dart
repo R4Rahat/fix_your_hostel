@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:client/core/network/dio_provider.dart';
@@ -31,7 +32,35 @@ class ComplaintRepository {
       );
     }
   }
+
+  Future<void> createComplaint({
+  required String title,
+  required String description,
+  required String type, // 'public' or 'private'
+  String? category,
+  File? image,
+}) async {
+  try {
+    // FormData is needed because we are uploading a file
+    final form = FormData.fromMap({
+      'title': title,
+      'description': description,
+      'type': type,
+      if (category != null) 'category': category,
+      if (image != null)
+        'image': await MultipartFile.fromFile(image.path, filename: 'issue.jpg'),
+    });
+    await _dio.post('/issue/createIssue', data: form);
+  } on DioException catch (e) {
+    final data = e.response?.data;
+    throw ComplaintException(
+      data is Map ? data['message'].toString() : 'Could not reach the server',
+    );
+  }
 }
+}
+
+
 
 final complaintRepositoryProvider = Provider<ComplaintRepository>(
   (ref) => ComplaintRepository(ref.watch(dioProvider)),

@@ -1,19 +1,19 @@
 import 'dart:io';
-
 import 'package:client/screens/dialog_box.dart';
 import 'package:client/screens/hosteller/widgets/form_widgets.dart';
 import 'package:client/screens/hosteller/widgets/image_input.dart';
-import 'package:client/services/api.dart';
-import 'package:material_ui/material_ui.dart';
 
-class AddComplaint extends StatefulWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:client/features/complaints/data/complaint_repository.dart';
+class AddComplaint extends ConsumerStatefulWidget {
   const AddComplaint({super.key});
 
   @override
-  State<AddComplaint> createState() => _AddComplaintState();
+  ConsumerState<AddComplaint> createState() => _AddComplaintState();
 }
 
-class _AddComplaintState extends State<AddComplaint> {
+class _AddComplaintState extends ConsumerState<AddComplaint> {
   bool isLoading = false;
   File? selectedImage;
 
@@ -32,40 +32,33 @@ class _AddComplaintState extends State<AddComplaint> {
       );
       return;
     }
-    setState(() {
-      isLoading = true;
-    });
-    final response = await Api.addComplaint({
-      "title": titleController.text.trim(),
-      "description": descriptionController.text.trim(),
-      "image": selectedImage,
-      "type": isPrivate ? "private" : "public",
-    });
-    if (!mounted) return;
-    setState(() {
-      isLoading = false;
-    });
-    if (response != null) {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return DialogBox(
-            message: "Complaint Submitted Successfully",
-            onTap: () {
-              Navigator.pop(context, true);
-              Navigator.pop(context, true);
-            },
-          );
-        },
+     setState(() => isLoading = true);
+try {
+  await ref.read(complaintRepositoryProvider).createComplaint(
+        title: titleController.text.trim(),
+        description: descriptionController.text.trim(),
+        type: isPrivate?'private':'public',
+        image: selectedImage,
       );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to submit complaint. Please try again.'),
-        ),
-      );
-    }
+  if (!mounted) return;
+  showDialog(
+    context: context,
+    builder: (context) => DialogBox(
+      message: 'Complaint Submitted Successfully',
+      onTap: () {
+        Navigator.pop(context, true);
+        Navigator.pop(context, true);
+      },
+    ),
+  );
+} on ComplaintException catch (e) {
+  if (!mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(e.message)),
+  );
+} finally {
+  if (mounted) setState(() => isLoading = false);
+}
   }
 
   @override
