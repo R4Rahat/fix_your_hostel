@@ -1,35 +1,34 @@
 import 'package:client/core/constants/breakpoints.dart';
+import 'package:client/features/complaints/presentation/complaints_provider.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/complaint_details.dart';
 import 'package:client/screens/hosteller/widgets/empty_list.dart';
 import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
 import 'package:client/screens/hosteller/widgets/raise_card.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:client/features/complaints/data/complaint_repository.dart';
+import 'package:client/features/complaints/domain/complaint.dart';
 import 'package:client/core/storage/user_storage.dart';
-import 'package:client/services/api.dart';
 
-class MyIssues extends StatefulWidget {
+class MyIssues extends ConsumerStatefulWidget {
   const MyIssues({super.key});
 
   @override
-  State<MyIssues> createState() => _MyIssuesState();
+  ConsumerState<MyIssues> createState() => _MyIssuesState();
 }
 
-class _MyIssuesState extends State<MyIssues> {
+class _MyIssuesState extends ConsumerState<MyIssues> {
   List<String> selectedBlocks = [];
   String selectedVisibility = "all";
   String selectedStatus = "all";
 
   bool isUserLoading = true;
-  bool isComplaintLoading = true;
-  List<dynamic> _complaints = [];
+
   Map<String, dynamic>? user;
   @override
   void initState() {
     loadUser();
-    fetchComplaints();
-
     super.initState();
   }
 
@@ -42,18 +41,27 @@ class _MyIssuesState extends State<MyIssues> {
     print("user data loged :${userData.toString()}");
   }
 
-  void fetchComplaints() async {
-    print('Fetching complaints from API...');
-    Api api = Api();
-    var data = await api.getComplaints(
-      type: selectedVisibility == "all" ? null : selectedVisibility,
-      status: selectedStatus == "all" ? null : selectedStatus,
-    );
+  List<Complaint> _myComplaints(List<Complaint> all) => all
+      .where(
+        (c) =>
+            c.reporter.id == user?['id'] &&
+            (selectedStatus == 'all' || c.status == selectedStatus),
+      )
+      .toList();
 
-    setState(() {
-      _complaints = data;
-      isComplaintLoading = false;
-    });
+  Future<void> _refresh() async {
+    try {
+      ref.invalidate(complaintsProvider); // mark the old list as stale
+      await ref.read(complaintsProvider.future);
+    } catch (_) {
+      // The error is already shown on screen by "when" below.
+    }
+  }
+
+  Future<void> _open(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (ctx) => page));
+    // invalidate = "this data is old, fetch it again"
+    if (mounted) ref.invalidate(complaintsProvider);
   }
 
   DropdownMenuItem<String> _buildItem(
@@ -72,7 +80,7 @@ class _MyIssuesState extends State<MyIssues> {
   @override
   Widget build(BuildContext context) {
     // Show a centered boxed loader while user or complaints are loading
-
+    final complaintState = ref.watch(complaintsProvider);
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       appBar: AppBar(
@@ -106,7 +114,6 @@ class _MyIssuesState extends State<MyIssues> {
                   setState(() {
                     selectedStatus = value!;
                   });
-                  fetchComplaints();
                 },
               ),
             ),
@@ -114,41 +121,63 @@ class _MyIssuesState extends State<MyIssues> {
           SizedBox(width: 20),
         ],
       ),
-      body: (isComplaintLoading || isUserLoading)
-          ? const ProgressIndicatoring()
-          : _complaints.isEmpty
-          ? const EmptyList(message: 'No Complaints Reported Yet')
-          : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: Breakpoints.maxContentWidth,
-                  ),
-                  child: Column(
-                    children: [
-                      for (final complaint in _complaints)
-                        if (complaint['createdBy']?['_id'] == user?['id'])
-                          RaisedCard(
-                            complaint: complaint,
-                            onTap: () async {
-                              final response = await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      ComplaintDetails(complaint: complaint),
-                                ),
-                              );
-                              if (response == true) {
-                                fetchComplaints();
-                              }
-                            },
-                          ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _refresh,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: Breakpoints.maxContentWidth,
+              ),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(12),
+                children: [
+                  ...complaintState.when(
+                    loading: () => const [
+                      Padding(
+                        padding: EdgeInsets.only(top: 80),
+                        child: Center(child: ProgressIndicatoring()),
+                      ),
                     ],
+                    error: (error, _) => [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: EmptyList(
+                          message: error is ComplaintException
+                              ? error.message
+                              : 'Something went wrong',
+                        ),
+                      ),
+                    ],
+                    data: (all) {
+                      final complaints = _myComplaints(all);
+                      if (complaints.isEmpty) {
+                        return const [
+                          Padding(
+                            padding: EdgeInsets.only(top: 80),
+                            child: EmptyList(message: 'No open issues'),
+                          ),
+                        ];
+                      }
+                      return [
+                        for (final complaint in complaints)
+                          RaisedCard(
+                            // the old widgets still expect a Map
+                            complaint: complaint.raw,
+                            onTap: () => _open(
+                              ComplaintDetails(complaint: complaint.raw),
+                            ),
+                          ),
+                      ];
+                    },
                   ),
-                ),
+                ],
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }
