@@ -58,6 +58,29 @@ class ComplaintRepository {
     );
   }
 }
+
+Future<void> deleteComplaint(String id, {required bool isAdmin}) => _run(
+  () => _dio.delete(isAdmin ? '/issue/$id/issue' : '/issue/deleteIssue/$id'),
+);
+
+Future<void> updateStatus(String id, String status) => _run(
+  () => _dio.patch('/issue/$id/status', data: {'status': status}),
+);
+
+Future<void> addRemarks(String id, String remarks) => _run(
+  () => _dio.patch('/issue/$id/remarks', data: {'adminRemarks': remarks}),
+);
+
+Future<void> _run(Future<Response> Function() request) async {
+  try {
+    await request();
+  } on DioException catch (e) {
+    final data = e.response?.data;
+    throw ComplaintException(
+      data is Map ? data['message'].toString() : 'Could not reach the server',
+    );
+  }
+}
 }
 
 

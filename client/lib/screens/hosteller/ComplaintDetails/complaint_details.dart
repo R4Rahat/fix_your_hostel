@@ -2,22 +2,24 @@ import 'dart:async';
 import 'package:client/screens/hosteller/ComplaintDetails/components/complaint_app_bar.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/private_complaint_view.dart';
 import 'package:client/screens/hosteller/ComplaintDetails/components/public_complaint_view.dart';
-import 'package:client/services/api.dart';
 import 'package:client/services/votes.dart';
 import 'package:client/theme/app_colors.dart';
 import 'package:client/core/storage/user_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:client/features/complaints/data/complaint_repository.dart';
 
-class ComplaintDetails extends StatefulWidget {
+class ComplaintDetails extends ConsumerStatefulWidget {
   const ComplaintDetails({super.key, required this.complaint});
   final Map<String, dynamic> complaint;
 
   @override
-  State<ComplaintDetails> createState() => _ComplaintDetailsState();
+  ConsumerState<ComplaintDetails> createState() => _ComplaintDetailsState();
 }
 
-class _ComplaintDetailsState extends State<ComplaintDetails> {
+class _ComplaintDetailsState extends ConsumerState<ComplaintDetails> {
+  ComplaintRepository get _repo => ref.read(complaintRepositoryProvider);
   Map<String, dynamic>? user;
   bool isLoading = false;
   bool isAdminLoading = true;
@@ -45,6 +47,57 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
     super.dispose();
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _delete(bool isAdmin) async {
+    try {
+      await _repo.deleteComplaint(widget.complaint['_id'], isAdmin: isAdmin);
+      if (!mounted) return;
+      _showMessage('Complaint deleted');
+      Navigator.pop(context, true);
+    } on ComplaintException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
+
+  Future<void> patchRemarks(String remarks, String id) async {
+    if (remarks.trim().isEmpty) {
+      _showMessage('Please enter remarks before submitting');
+      return;
+    }
+    try {
+      await _repo.addRemarks(id, remarks.trim());
+      if (!mounted) return;
+      setState(() {
+        widget.complaint['adminRemarks'] = remarks.trim();
+        hasUpdated = true;
+      });
+      _remarksController.clear();
+      _showMessage('Remark added');
+    } on ComplaintException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
+
+  Future<void> _changeStatus(String status) async {
+    try {
+      await _repo.updateStatus(widget.complaint['_id'], status);
+      if (!mounted) return;
+      setState(() {
+        widget.complaint['status'] = status;
+        hasUpdated = true;
+      });
+      _showMessage('Status updated to: ${status.toUpperCase()}');
+    } on ComplaintException catch (e) {
+      if (mounted) _showMessage(e.message);
+    }
+  }
+
   void fetchUser() async {
     final userData = await UserStorage.getUser();
     setState(() {
@@ -54,158 +107,11 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
     checkVoteStatus();
   }
 
-  void _deleteComplaint() async {
-    Api api = Api();
-    final response = await api.deleteComplaint(widget.complaint['_id']);
-    if (!mounted) return;
-    debugPrint(response.toString());
-    if (response['success'] == "true" || response['success'] == true) {
-      Navigator.pop(context, true);
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response["message"] ?? 'Complaint deleted',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? "Error occurred",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
-  }
-
-  void _deleteUserComplaint() async {
-    Api api = Api();
-    final response = await api.deleteUserComplaint(widget.complaint['_id']);
-    if (!mounted) return;
-    debugPrint(response.toString());
-    if (response['success'] == "true" || response['success'] == true) {
-      Navigator.pop(context, true);
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response["message"] ?? 'Complaint deleted',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? "Error occurred",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
-  }
-
-  void patchRemarks(String remarks, String id) async {
-    if (remarks.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please enter remarks before submitting',
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-      return;
-    }
-
-    Api api = Api();
-    final response = await api.editRemarks(remarks, id);
-    if (!mounted) return;
-    if (response['success'] == true || response['success'] == "true") {
-      setState(() {
-        widget.complaint['adminRemarks'] = remarks;
-        hasUpdated = true;
-      });
-      _remarksController.clear();
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? "Remark added successfully",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? "Error occurred while posting remark",
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white, fontSize: 14),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
-  }
-
-  Future<void> _changeStatus(String status) async {
-    Api api = Api();
-    final response = await api.editStatus(status, widget.complaint['_id']);
-    if (!mounted) return;
-    if (response['success'] == "true" || response["success"] == true) {
-      setState(() {
-        widget.complaint['status'] = status;
-        hasUpdated = true;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Status updated to: ${status.toUpperCase()}',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response['message'] ?? 'Error occurred updating status',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(color: Colors.white),
-          ),
-          backgroundColor: AppColors.surfaceContainerHigh,
-        ),
-      );
-    }
-    debugPrint(response.toString());
-  }
-
   void checkVoteStatus() {
-    final List<dynamic> upVotes = widget.complaint['upvotes'] as List<dynamic>? ?? [];
-    final List<dynamic> downVotes = widget.complaint['downvotes'] as List<dynamic>? ?? [];
+    final List<dynamic> upVotes =
+        widget.complaint['upvotes'] as List<dynamic>? ?? [];
+    final List<dynamic> downVotes =
+        widget.complaint['downvotes'] as List<dynamic>? ?? [];
     final userId = user?['id'] ?? user?['_id'];
     setState(() {
       isUpvoted = upVotes.contains(userId);
@@ -339,14 +245,19 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
 
   @override
   Widget build(BuildContext context) {
-    final isPrivate = widget.complaint['type']?.toString().toLowerCase() == 'private';
+    final isPrivate =
+        widget.complaint['type']?.toString().toLowerCase() == 'private';
     final isAdmin = user?['role'] == 'admin';
     final isCreator = widget.complaint['createdBy']?['email'] == user?['email'];
     final canDelete = isAdmin || isCreator;
     final rawId = widget.complaint['_id']?.toString() ?? '000000';
     final ticketId = isPrivate
-        ? (rawId.length >= 6 ? '#PRV-${rawId.substring(rawId.length - 6).toUpperCase()}' : '#PRV-$rawId')
-        : (rawId.length >= 6 ? '#CMP-${rawId.substring(rawId.length - 6).toUpperCase()}' : '#CMP-$rawId');
+        ? (rawId.length >= 6
+              ? '#PRV-${rawId.substring(rawId.length - 6).toUpperCase()}'
+              : '#PRV-$rawId')
+        : (rawId.length >= 6
+              ? '#CMP-${rawId.substring(rawId.length - 6).toUpperCase()}'
+              : '#CMP-$rawId');
 
     return PopScope(
       canPop: false,
@@ -361,13 +272,7 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
           ticketId: ticketId,
           userName: user?['name']?.toString() ?? 'Admin',
           canDelete: canDelete,
-          onDelete: () {
-            if (isAdmin) {
-              _deleteComplaint();
-            } else {
-              _deleteUserComplaint();
-            }
-          },
+          onDelete: () => _delete(isAdmin),
           onBack: () => Navigator.pop(context, hasUpdated),
         ),
         body: Stack(
@@ -377,27 +282,33 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
                     child: CircularProgressIndicator(color: AppColors.primary),
                   )
                 : isPrivate
-                    ? PrivateComplaintView(
-                        complaint: widget.complaint,
-                        user: user,
-                        remarksController: _remarksController,
-                        onStatusChanged: _changeStatus,
-                        onPostRemark: () => patchRemarks(_remarksController.text, widget.complaint['_id']),
-                      )
-                    : PublicComplaintView(
-                        complaint: widget.complaint,
-                        user: user,
-                        isUpvoted: isUpvoted,
-                        isDownvoted: isDownvoted,
-                        upvoteCount: upvoteCount,
-                        downvoteCount: downvoteCount,
-                        isVotingLoading: isLoading,
-                        remarksController: _remarksController,
-                        onUpVote: handleUpVote,
-                        onDownVote: handleDownVote,
-                        onStatusChanged: _changeStatus,
-                        onPostRemark: () => patchRemarks(_remarksController.text, widget.complaint['_id']),
-                      ),
+                ? PrivateComplaintView(
+                    complaint: widget.complaint,
+                    user: user,
+                    remarksController: _remarksController,
+                    onStatusChanged: _changeStatus,
+                    onPostRemark: () => patchRemarks(
+                      _remarksController.text,
+                      widget.complaint['_id'],
+                    ),
+                  )
+                : PublicComplaintView(
+                    complaint: widget.complaint,
+                    user: user,
+                    isUpvoted: isUpvoted,
+                    isDownvoted: isDownvoted,
+                    upvoteCount: upvoteCount,
+                    downvoteCount: downvoteCount,
+                    isVotingLoading: isLoading,
+                    remarksController: _remarksController,
+                    onUpVote: handleUpVote,
+                    onDownVote: handleDownVote,
+                    onStatusChanged: _changeStatus,
+                    onPostRemark: () => patchRemarks(
+                      _remarksController.text,
+                      widget.complaint['_id'],
+                    ),
+                  ),
 
             // In-flight operation loading indicator overlay
             if (isLoading)
@@ -415,13 +326,16 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
             ? Builder(
                 builder: (context) {
                   // On wide layout the action buttons are in the sidebar — no dock needed
-                  if (MediaQuery.sizeOf(context).width >= 680) return const SizedBox.shrink();
+                  if (MediaQuery.sizeOf(context).width >= 680)
+                    return const SizedBox.shrink();
                   return Container(
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(alpha: 0.95),
                       border: Border(
                         top: BorderSide(
-                          color: AppColors.outlineVariant.withValues(alpha: 0.3),
+                          color: AppColors.outlineVariant.withValues(
+                            alpha: 0.3,
+                          ),
                           width: 0.5,
                         ),
                       ),
@@ -433,7 +347,10 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
                         ),
                       ],
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     child: SafeArea(
                       top: false,
                       child: Row(
@@ -445,17 +362,24 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
                               child: ElevatedButton.icon(
                                 onPressed: () => _changeStatus('pending'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.surfaceContainerHigh,
+                                  backgroundColor:
+                                      AppColors.surfaceContainerHigh,
                                   foregroundColor: AppColors.error,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     side: BorderSide(
-                                      color: AppColors.error.withValues(alpha: 0.3),
+                                      color: AppColors.error.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                icon: const Icon(Icons.replay, size: 18, color: AppColors.error),
+                                icon: const Icon(
+                                  Icons.replay,
+                                  size: 18,
+                                  color: AppColors.error,
+                                ),
                                 label: Text(
                                   'Reopen Ticket',
                                   style: GoogleFonts.plusJakartaSans(
@@ -483,7 +407,11 @@ class _ComplaintDetailsState extends State<ComplaintDetails> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                icon: const Icon(Icons.task_alt, size: 18, color: Colors.white),
+                                icon: const Icon(
+                                  Icons.task_alt,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
                                 label: Text(
                                   'Mark Resolved',
                                   style: GoogleFonts.plusJakartaSans(
