@@ -37,7 +37,7 @@ class _MyIssuesState extends ConsumerState<MyIssues> {
     setState(() {
       user = userData;
       isUserLoading = false;
-    });b 
+    });
   }
 
   List<Complaint> _myComplaints(List<Complaint> all) => all

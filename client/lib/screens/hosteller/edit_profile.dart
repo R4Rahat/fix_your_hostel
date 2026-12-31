@@ -1,18 +1,18 @@
-// client/lib/screens/hosteller/edit_profile.dart
-import 'package:client/services/user.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:client/features/account/data/account_repository.dart';
 
-class EditProfile extends StatefulWidget {
+class EditProfile extends ConsumerStatefulWidget {
   const EditProfile({super.key, required this.user});
 
   // the saved user, used to fill the fields with current values
   final Map<String, dynamic> user;
 
   @override
-  State<EditProfile> createState() => _EditProfileState();
+  ConsumerState<EditProfile> createState() => _EditProfileState();
 }
 
-class _EditProfileState extends State<EditProfile> {
+class _EditProfileState extends ConsumerState<EditProfile> {
   final _form = GlobalKey<FormState>();
 
   // "late" lets us read widget.user when setting the starting text
@@ -34,21 +34,26 @@ class _EditProfileState extends State<EditProfile> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
-
-    // returns null on success, or an error message
-    final error = await UserApi.updateProfile({
-      'name': _name.text.trim(),
-      'phone': _phone.text.trim(),
-      'hostelBlock': _block.text.trim(),
-      'roomNumber': _room.text.trim(),
-    });
-
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error ?? 'Profile updated')),
-    );
-    if (error == null) Navigator.pop(context);
+    try {
+      await ref.read(accountRepositoryProvider).updateProfile({
+        'name': _name.text.trim(),
+        'phone': _phone.text.trim(),
+        'hostelBlock': _block.text.trim(),
+        'roomNumber': _room.text.trim(),
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      Navigator.pop(context);
+    } on AccountException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   // one helper, so the four fields are not written out four times

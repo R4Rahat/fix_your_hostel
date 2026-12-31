@@ -1,15 +1,16 @@
 // client/lib/screens/hosteller/change_password.dart
-import 'package:client/services/user.dart';
+import 'package:client/features/account/data/account_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ChangePassword extends StatefulWidget {
+class ChangePassword extends ConsumerStatefulWidget {
   const ChangePassword({super.key});
 
   @override
-  State<ChangePassword> createState() => _ChangePasswordState();
+  ConsumerState<ChangePassword> createState() => _ChangePasswordState();
 }
 
-class _ChangePasswordState extends State<ChangePassword> {
+class _ChangePasswordState extends ConsumerState<ChangePassword> {
   final _form = GlobalKey<FormState>();
   final _current = TextEditingController();
   final _new = TextEditingController();
@@ -24,18 +25,27 @@ class _ChangePasswordState extends State<ChangePassword> {
     super.dispose();
   }
 
+  // client/lib/screens/hosteller/edit_profile.dart
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
-
-    final error = await UserApi.changePassword(_current.text, _new.text);
-
-    if (!mounted) return;
-    setState(() => _saving = false);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(error ?? 'Password changed')));
-    if (error == null) Navigator.pop(context);
+    try {
+      await ref
+          .read(accountRepositoryProvider)
+          .changePassword(_current.text, _new.text);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      Navigator.pop(context);
+    } on AccountException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Widget _field(
