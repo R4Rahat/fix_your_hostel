@@ -1,6 +1,6 @@
 // import 'package:client/screens/home.dart';
 import 'package:client/features/auth/presentation/auth_wrapper.dart';
-import 'package:client/theme/app_theme.dart';
+import 'package:client/core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,4 +1,4 @@
-import 'package:client/screens/hosteller/widgets/progress_indicator.dart';
+import 'package:client/core/widgets/progress_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:client/core/storage/user_storage.dart';
 

@@ -1,7 +1,7 @@
-import 'package:client/screens/admin/tabs.dart';
-import 'package:client/screens/hosteller/hosteller_tabs.dart';
+import 'package:client/features/home/presentation/admin_tabs.dart';
+import 'package:client/features/home/presentation/hosteller_tabs.dart';
 import 'package:client/features/auth/presentation/wait.dart';
-import 'package:client/theme/app_colors.dart';
+import 'package:client/core/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
