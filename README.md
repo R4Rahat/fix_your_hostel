@@ -38,6 +38,8 @@ An app for hostellers to report room and hostel problems, and for admins to get 
 ## Screenshots
 
 ### Getting started
+
+### Login and Register
 <img src="screenshots/auth_screens.png" alt="Sign in and sign up screens" width="400">
 
 ### Hosteller
