@@ -37,24 +37,14 @@ An app for hostellers to report room and hostel problems, and for admins to get 
 
 ## Screenshots
 
-### Admin
-<p>
-  <img src="screenshots/admin_home.jpeg" width="200" alt="Admin dashboard">
-  <img src="screenshots/admin_complaint.jpeg" width="200" alt="Admin complaints">
-  <img src="screenshots/admin_private_complaint_details.jpeg" width="200" alt="Private complaint">
-  <br>
-  <img src="screenshots/admin_public_complaint_details.jpeg" width="200" alt="Public complaint">
-  <img src="screenshots/admin_approval.jpeg" width="200" alt="Approvals">
-</p>
+### Getting started
+<img src="screenshots/auth_screens.png" alt="Sign in and sign up screens" width="400">
 
 ### Hosteller
-<p>
-  <img src="screenshots/hosteller_home.jpeg" width="200" alt="Home">
-  <img src="screenshots/hosteller_add_issue.jpeg" width="200" alt="Add issue">
-  <img src="screenshots/hosteller_waiting.jpeg" width="200" alt="Waiting for approval">
-  <img src="screenshots/hosteller_add_complaints.jpeg" width="200" alt="Add issue">
-  <img src="screenshots/hosteller_account.jpeg" width="200" alt="Account">
-</p>
+![Hosteller screens](screenshots/hosteller_screens.png)
+
+### Admin
+![Admin screens](screenshots/admin_screens.png)
 
 ## Run it locally
 
